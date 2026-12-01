@@ -3,12 +3,12 @@
   "main": "./worker.js",
   "compatibility_date": "2026-11-01",
   "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
-  "workers_dev": true
+  "workers_dev": true,
 
-  // PARA CONECTAR koa-hub.com/wellness (ver README.md): el Worker debe estar en la misma cuenta de
-  // Cloudflare que la zona koa-hub.com. Pon una coma después de "workers_dev": true y descomenta:
-  // "routes": [
-  //   { "pattern": "koa-hub.com/wellness*", "zone_name": "koa-hub.com" },
-  //   { "pattern": "koa-hub.com/Wellness*", "zone_name": "koa-hub.com" }
-  // ]
+  // Rutas de koa-hub.com/wellness (el Worker y la zona koa-hub.com están en la misma cuenta de Cloudflare).
+  // worker.js quita el prefijo /wellness antes de servir los archivos.
+  "routes": [
+    { "pattern": "koa-hub.com/wellness*", "zone_name": "koa-hub.com" },
+    { "pattern": "koa-hub.com/Wellness*", "zone_name": "koa-hub.com" }
+  ]
 }
