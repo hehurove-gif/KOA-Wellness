@@ -90,6 +90,7 @@ em{font-style:normal;color:var(--sage-500)}
 .footer .brand{justify-content:center}
 .footer .brand-koa{color:#fff}.footer .brand-unit{color:var(--sage-300)}
 .footer .small{font-size:.8rem;opacity:.7}
+.footer .small a{color:inherit;text-decoration:underline}
 
 .reveal{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .8s ease}
 .reveal.visible{opacity:1;transform:none}

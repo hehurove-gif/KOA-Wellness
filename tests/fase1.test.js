@@ -24,6 +24,7 @@ const t = (name, ok) => { console.log((ok ? 'PASS ' : 'FAIL ') + name); if (!ok)
   t('T8 correo válido muestra gracias', (await p.textContent('#formMsg')).includes('Gracias'));
   await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await p.waitForTimeout(900);
   t('T9 animaciones reveal se activan', (await p.$$('.reveal.visible')).length > 0);
+  t('T9b crédito Developed by Hetor enlaza a hetor.dev', (await p.getAttribute('.footer a[href="https://hetor.dev"]','href')) === 'https://hetor.dev' && (await p.textContent('.footer a[href="https://hetor.dev"]')) === 'Hetor');
   t('T10 sin errores JS', errors.length === 0);
   await p.screenshot({ path: path.resolve(__dirname, 'desktop.png'), fullPage: true });
 
