@@ -1,0 +1,40 @@
+// Plan de pruebas Fase 1 — ejecutar: node tests/fase1.test.js
+const { chromium } = require('playwright');
+const path = require('path');
+const url = 'file://' + path.resolve(__dirname, '../public/index.html');
+let fails = 0;
+const t = (name, ok) => { console.log((ok ? 'PASS ' : 'FAIL ') + name); if (!ok) fails++; };
+
+(async () => {
+  const b = await chromium.launch();
+  const p = await b.newPage({ viewport: { width: 1280, height: 800 } });
+  const errors = []; p.on('pageerror', e => errors.push(e.message));
+  await p.goto(url);
+  t('T1 título contiene KOA Wellness', (await p.title()).includes('KOA Wellness'));
+  t('T2 H1 visible', await p.isVisible('h1'));
+  for (const id of ['esencia','roh','magic','crear','comunidad','unete'])
+    t(`T3 sección #${id} existe`, await p.$('#' + id) !== null);
+  t('T4 4 ofertas en "Qué creamos"', (await p.$$('.offer')).length === 4);
+  t('T5 6 retornos ROH', (await p.$$('.stat')).length === 6);
+  const bg = await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--sage-500').trim());
+  t('T6 paleta verde pastel cargada', bg === '#7fae76');
+  await p.fill('#email', 'malo'); await p.click('.join-form button');
+  t('T7 correo inválido muestra error', (await p.textContent('#formMsg')).includes('válido'));
+  await p.fill('#email', 'a@b.com'); await p.click('.join-form button');
+  t('T8 correo válido muestra gracias', (await p.textContent('#formMsg')).includes('Gracias'));
+  await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await p.waitForTimeout(900);
+  t('T9 animaciones reveal se activan', (await p.$$('.reveal.visible')).length > 0);
+  t('T10 sin errores JS', errors.length === 0);
+  await p.screenshot({ path: path.resolve(__dirname, 'desktop.png'), fullPage: true });
+
+  const m = await b.newPage({ viewport: { width: 375, height: 760 } });
+  await m.goto(url);
+  t('T11 móvil sin scroll horizontal', await m.evaluate(() => document.documentElement.scrollWidth <= 375));
+  t('T12 menú móvil oculto al inicio', !(await m.isVisible('#menu')));
+  await m.click('.nav-toggle');
+  t('T13 menú móvil abre', await m.isVisible('#menu'));
+  await m.screenshot({ path: path.resolve(__dirname, 'mobile.png') });
+  await b.close();
+  console.log(fails ? `\n${fails} prueba(s) fallaron` : '\nTodas las pruebas pasaron');
+  process.exit(fails ? 1 : 0);
+})();
