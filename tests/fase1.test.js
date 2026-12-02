@@ -25,6 +25,10 @@ const t = (name, ok) => { console.log((ok ? 'PASS ' : 'FAIL ') + name); if (!ok)
   await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await p.waitForTimeout(900);
   t('T9 animaciones reveal se activan', (await p.$$('.reveal.visible')).length > 0);
   t('T9b crédito Developed by Hetor enlaza a hetor.dev', (await p.getAttribute('.footer a[href="https://hetor.dev"]','href')) === 'https://hetor.dev' && (await p.textContent('.footer a[href="https://hetor.dev"]')) === 'Hetor');
+  const sitios = await p.$$eval('.footer-sites a', as => as.map(a => [a.textContent.trim(), a.getAttribute('href'), a.getAttribute('aria-current')]));
+  t('T9c el pie enlaza el ecosistema: HUB, eSPORTS, SPORTS y WELLNESS',
+    JSON.stringify(sitios.map(x => x.slice(0, 2))) === JSON.stringify([['KOA HUB', 'https://koa-hub.com/'], ['KOA eSPORTS', 'https://koa-hub.com/esports/'], ['KOA SPORTS', 'https://koa-hub.com/#detalle-sports'], ['KOA WELLNESS', '#top']]));
+  t('T9d el enlace de esta página está marcado (aria-current) y el ancla #top existe', sitios.filter(x => x[2] === 'page').length === 1 && sitios[3][2] === 'page' && await p.$('#top') !== null);
   t('T10 sin errores JS', errors.length === 0);
   await p.screenshot({ path: path.resolve(__dirname, 'desktop.png'), fullPage: true });
 

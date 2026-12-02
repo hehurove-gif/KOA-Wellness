@@ -108,3 +108,7 @@ em{font-style:normal;color:var(--sage-500)}
   .grid.four,.grid.two{grid-template-columns:1fr}
   .grid.six{grid-template-columns:repeat(2,1fr)}
 }
+.footer-sites{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 22px;margin:14px 0 18px}
+.footer-sites a{color:var(--sage-100);text-decoration:none;font-size:.85rem;font-weight:600;letter-spacing:.08em;padding:4px 2px;border-bottom:2px solid transparent;transition:color .2s,border-color .2s}
+.footer-sites a:hover,.footer-sites a:focus-visible{color:#fff;border-color:var(--sage-300)}
+.footer-sites a[aria-current="page"]{color:#fff;border-color:var(--sage-300)}
