@@ -112,3 +112,32 @@ em{font-style:normal;color:var(--sage-500)}
 .footer-sites a{color:var(--sage-100);text-decoration:none;font-size:.85rem;font-weight:600;letter-spacing:.08em;padding:4px 2px;border-bottom:2px solid transparent;transition:color .2s,border-color .2s}
 .footer-sites a:hover,.footer-sites a:focus-visible{color:#fff;border-color:var(--sage-300)}
 .footer-sites a[aria-current="page"]{color:#fff;border-color:var(--sage-300)}
+
+/* ===== Esqueletos de carga (Fase 1) =====
+   Solo se activan con JS (html.skel-on). Sin JS el contenido siempre es visible.
+   Misma caja que el contenido real: se oculta el contenido (visibility) y se pinta encima la forma,
+   por eso no hay cambio de layout al retirarlos. */
+:root{--sk-base:var(--sage-100);--sk-hi:var(--sage-50);--sk-base-dark:rgba(255,255,255,.10);--sk-hi-dark:rgba(255,255,255,.20)}
+html.skel-on [data-sk]{
+  color:transparent !important;border-color:transparent !important;box-shadow:none !important;
+  background:linear-gradient(100deg,var(--sk-base) 30%,var(--sk-hi) 50%,var(--sk-base) 70%) 100% 0/300% 100% !important;
+  pointer-events:none;user-select:none;-webkit-user-select:none;cursor:default;
+  animation:sk-shimmer 1.6s ease-in-out infinite;
+}
+html.skel-on [data-sk] *{visibility:hidden}
+html.skel-on [data-sk]::placeholder{color:transparent}
+html.skel-on [data-sk]::after{content:none}
+html.skel-on .tint [data-sk]{--sk-base:var(--sage-200);--sk-hi:var(--sage-100)}
+html.skel-on .join [data-sk]{--sk-base:rgba(255,255,255,.45);--sk-hi:rgba(255,255,255,.75)}
+html.skel-on .footer [data-sk]{--sk-base:var(--sk-base-dark);--sk-hi:var(--sk-hi-dark)}
+/* texto: barras con la altura de línea real (--sk-lh) */
+html.skel-on [data-sk="text"]{
+  --sk-lh:1.65;border-radius:6px;
+  -webkit-mask-image:repeating-linear-gradient(#0000 0,#0000 calc((var(--sk-lh) - .7) / 2 * 1em),#000 calc((var(--sk-lh) - .7) / 2 * 1em),#000 calc((var(--sk-lh) + .7) / 2 * 1em),#0000 calc((var(--sk-lh) + .7) / 2 * 1em),#0000 calc(var(--sk-lh) * 1em));
+  mask-image:repeating-linear-gradient(#0000 0,#0000 calc((var(--sk-lh) - .7) / 2 * 1em),#000 calc((var(--sk-lh) - .7) / 2 * 1em),#000 calc((var(--sk-lh) + .7) / 2 * 1em),#0000 calc((var(--sk-lh) + .7) / 2 * 1em),#0000 calc(var(--sk-lh) * 1em));
+}
+html.skel-on h1[data-sk="text"],html.skel-on h2[data-sk="text"]{--sk-lh:1.12}
+html.skel-on .formula p[data-sk="text"]{--sk-lh:1.65}
+html.skel-on .eyebrow[data-sk="text"]{--sk-lh:1.65}
+@keyframes sk-shimmer{to{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){html.skel-on [data-sk]{animation:none}}
