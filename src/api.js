@@ -15,6 +15,7 @@ const ROUTES = [
   ['GET', /^\/api\/tickets$/, tickets.mine, 'user'],
   ['POST', /^\/api\/stripe-webhook$/, tickets.webhook], // autenticado por firma
   ['GET', /^\/api\/admin\/posts\/([\w-]+)\/registrations$/, tickets.attendees, 'admin'],
+  ['POST', /^\/api\/admin\/checkin$/, tickets.checkin, 'admin'],
   ['GET', /^\/api\/admin\/posts$/, posts.listAll, 'admin'],
   ['POST', /^\/api\/admin\/posts$/, posts.create, 'admin'],
   ['PUT', /^\/api\/admin\/posts\/([\w-]+)$/, posts.update, 'admin'],

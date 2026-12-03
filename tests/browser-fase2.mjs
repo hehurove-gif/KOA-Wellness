@@ -33,7 +33,7 @@ t('Q4 móvil sin scroll horizontal y sin errores JS', await p.evaluate(() => doc
 await p.screenshot({ path: new URL('boleto.png', import.meta.url).pathname, fullPage: true });
 s.env.DB.raw.prepare("UPDATE users SET role='admin'").run();
 const a = await b.newPage({ viewport: { width: 1280, height: 900 } }); await a.context().addCookies(await p.context().cookies());
-await a.goto(`${s.url}admin.html`); await a.click('button:has-text("Inscritos")'); await a.waitForSelector('text=lu@x.com');
+await a.goto(`${s.url}admin.html`); await a.click('a:has-text("Inscritos")'); await a.waitForSelector('text=lu@x.com');
 t('Q5 admin ve a la persona inscrita', true);
 await a.screenshot({ path: new URL('admin.png', import.meta.url).pathname, fullPage: true });
 await a.goto(s.url); await a.waitForSelector('#posts .post'); await a.locator('#agenda').screenshot({ path: new URL('agenda.png', import.meta.url).pathname });

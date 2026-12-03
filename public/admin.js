@@ -5,7 +5,6 @@ const form = $('form');
 const field = (name) => form.elements.namedItem(name);
 const FIELDS = ['type', 'title', 'description', 'starts_at', 'location', 'image_url', 'access_info'];
 let editing = null;
-const STATUS = { paid: 'Confirmado', processing: 'Pago en proceso', review: 'REVISAR', refunded: 'Reembolsado' };
 
 const fail = (error) => say($('msg'), error.message, true);
 
@@ -40,25 +39,13 @@ function row(p) {
   };
   const ed = el('button', { type: 'button', className: 'btn btn-sm', textContent: 'Editar' });
   ed.onclick = () => edit(p);
-  const list = el('div', { hidden: true });
-  const who = el('button', { type: 'button', className: 'btn btn-sm btn-ghost', textContent: 'Inscritos' });
-  who.onclick = async () => {
-    list.hidden = !list.hidden;
-    if (list.hidden) return;
-    try {
-      const { attendees } = await api(`admin/posts/${p.id}/registrations`);
-      list.replaceChildren(...(attendees.length ? attendees.map((a) => el('p', {
-        textContent: [a.name, a.email, STATUS[a.status], money(a.amount), a.notes].filter(Boolean).join(' · '),
-      })) : [el('p', { textContent: 'Sin inscritos todavía.' })]));
-    } catch (error) { fail(error); }
-  };
+  const who = el('a', { className: 'btn btn-sm btn-ghost', textContent: 'Inscritos', href: `asistencia.html?evento=${p.id}` });
   const actions = el('div', { className: 'actions' }, ed, who, del);
   return el('article', { className: 'panel' },
     el('div', { className: 'row' },
       el('div', {}, el('h3', { textContent: p.title }),
         el('p', { textContent: [TYPE[p.type], p.published ? 'Publicado' : 'Borrador', money(p.price), when(p.starts_at)].filter(Boolean).join(' · ') })),
-      actions),
-    list);
+      actions));
 }
 
 async function load() {

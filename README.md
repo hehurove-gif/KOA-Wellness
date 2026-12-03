@@ -28,6 +28,10 @@ Requiere el plan **Workers Paid**: cifrar contraseñas usa más CPU que los 10 m
 6. Crea tu cuenta en `cuenta.html` y hazla admin:
    `npx wrangler d1 execute koa-wellness --remote --command "UPDATE users SET role='admin' WHERE email='TU-CORREO'"`
 
+### Boletos QR y acceso
+Cada boleto pagado muestra un QR con el logo KOA en "Mi cuenta". En `asistencia.html` (admin) se elige el evento, se ve la lista de nombres, se escanea con la cámara (requiere HTTPS) o se marca a mano, y se descarga en CSV.
+Si la base ya existía, vuelve a correr las migraciones (paso 2).
+
 ### Desarrollo
 `npx wrangler d1 migrations apply koa-wellness --local -c wrangler.dev.jsonc` y `npm run dev`. Pruebas: `npm test`.
 

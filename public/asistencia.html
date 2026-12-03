@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Asistentes — KOA Wellness</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="nav">
+  <a class="brand" href="./"><span class="brand-koa">KOA</span><span class="brand-unit">Wellness</span></a>
+  <div class="actions"><a href="./#agenda">Agenda</a><button class="btn btn-sm btn-ghost" id="logout" hidden>Cerrar sesión</button></div>
+</header>
+<main class="page">
+  <p class="msg" id="msg" role="status"></p>
+  <section id="app" hidden>
+    <p><a href="admin.html">← Volver al panel</a></p>
+    <div class="panel fields">
+      <label>Evento<select id="event"></select></label>
+      <p id="count"></p>
+      <div class="actions">
+        <button type="button" class="btn" id="scan">Escanear QR</button>
+        <button type="button" class="btn btn-ghost" id="csv">Descargar lista (CSV)</button>
+      </div>
+      <video id="video" muted playsinline hidden></video>
+      <p class="result" id="result" role="alert" hidden></p>
+    </div>
+    <div class="fields"><label>Buscar por nombre o correo<input id="search" type="search"></label></div>
+    <div id="list"></div>
+  </section>
+</main>
+<script src="vendor/jsQR.js"></script>
+<script type="module" src="asistencia.js"></script>
+</body>
+</html>

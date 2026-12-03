@@ -1,4 +1,5 @@
 import { api, el, card, say, when } from './common.js';
+import { ticketQR } from './qr.js';
 
 const $ = (id) => document.getElementById(id);
 const query = new URLSearchParams(location.search);
@@ -7,10 +8,21 @@ const STATUS = { paid: 'Boleto confirmado', processing: 'Pago en proceso', revie
 
 async function loadTickets() {
   const { tickets } = await api('tickets');
-  $('tickets').replaceChildren(...(tickets.length ? tickets.map((t) => el('article', { className: 'panel' },
-    el('h3', { textContent: t.title }),
-    el('p', { textContent: [STATUS[t.status], when(t.starts_at), t.location].filter(Boolean).join(' · ') }),
-    t.access_info && el('p', { textContent: `Tu acceso: ${t.access_info}` }))) : [el('p', { textContent: 'Aún no tienes boletos.' })]));
+  const cards = await Promise.all(tickets.map(async (t) => {
+    const canvas = t.code && await ticketQR(t.code);
+    let save = null;
+    if (canvas) {
+      save = el('button', { type: 'button', className: 'btn btn-sm btn-ghost', textContent: 'Descargar QR' });
+      save.onclick = () => el('a', { href: canvas.toDataURL('image/png'), download: 'boleto-koa.png' }).click();
+    }
+    return el('article', { className: 'panel' },
+      el('h3', { textContent: t.title }),
+      el('p', { textContent: [STATUS[t.status], when(t.starts_at), t.location].filter(Boolean).join(' · ') }),
+      t.access_info && el('p', { textContent: `Tu acceso: ${t.access_info}` }),
+      canvas && el('p', { textContent: t.checked_in_at ? 'Este boleto ya registró su entrada.' : 'Muestra este QR en la entrada.' }),
+      canvas, save);
+  }));
+  $('tickets').replaceChildren(...(cards.length ? cards : [el('p', { textContent: 'Aún no tienes boletos.' })]));
   return tickets;
 }
 
