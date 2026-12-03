@@ -141,3 +141,23 @@ html.skel-on .formula p[data-sk="text"]{--sk-lh:1.65}
 html.skel-on .eyebrow[data-sk="text"]{--sk-lh:1.65}
 @keyframes sk-shimmer{to{background-position:0 0}}
 @media (prefers-reduced-motion:reduce){html.skel-on [data-sk]{animation:none}}
+
+/* ===== Agenda, cuenta y panel ===== */
+.agenda{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),360px));justify-content:center;gap:20px;max-width:1180px;margin:40px auto 0}
+.agenda .empty{grid-column:1/-1;text-align:center;color:var(--muted)}
+.post{display:flex;flex-direction:column;gap:10px;overflow-wrap:anywhere}
+.post img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px}
+.post .desc{white-space:pre-line}
+.post .btn{margin-top:auto;align-self:flex-start}
+.price{font:800 1.3rem var(--font-title);color:var(--forest)}
+.page{max-width:900px;margin:0 auto;padding:40px 16px 80px;min-height:75vh}
+.panel{background:#fff;border:1px solid var(--sage-100);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;margin-bottom:20px;overflow-wrap:anywhere}
+.fields{display:grid;gap:14px}
+.fields label{display:grid;gap:4px;font-weight:600;font-size:.9rem}
+.fields input:not([type=checkbox]),.fields select,.fields textarea{width:100%;padding:11px 14px;border:2px solid var(--sage-200);border-radius:14px;font:1rem var(--font-body);background:#fff;color:var(--ink)}
+.fields .check{display:flex;gap:8px;align-items:center}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.msg{min-height:1.5em;font-weight:600;color:var(--sage-700)}
+.msg.error{color:#9b2c2c}
+[hidden]{display:none !important}

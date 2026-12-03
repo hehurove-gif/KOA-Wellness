@@ -1,12 +1,15 @@
 // Sirve el sitio también en koa-hub.com/wellness/ : quita ese prefijo antes de buscar el archivo.
 // Fuera de /wellness (p. ej. en *.workers.dev) las peticiones pasan sin cambios.
+import { handleApi } from './src/api.js';
+
 const PREFIX = /^\/wellness(?=\/|$)/i;
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const prefix = PREFIX.exec(url.pathname)?.[0];
-    if (!prefix) return env.ASSETS.fetch(request);
+    const serve = (req, base) => (new URL(req.url).pathname.startsWith('/api/') ? handleApi(req, env, base) : env.ASSETS.fetch(req));
+    if (!prefix) return serve(request, '');
 
     // /wellness (sin diagonal) -> /wellness/ para que styles.css y app.js resuelvan dentro de la carpeta.
     if (url.pathname === prefix) {
@@ -15,7 +18,7 @@ export default {
     }
 
     url.pathname = url.pathname.slice(prefix.length);
-    const response = await env.ASSETS.fetch(new Request(url, request));
+    const response = await serve(new Request(url, request), prefix);
 
     const location = response.headers.get('Location');
     if (!location || !location.startsWith('/') || location.startsWith('//')) return response;

@@ -1,0 +1,8 @@
+{
+  "name": "koa-wellness",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/api-*.test.mjs && node tests/fase1.test.js && node tests/esqueletos-fase1.test.js && for f in tests/browser-*.mjs; do node $f || exit 1; done",
+    "dev": "wrangler dev -c wrangler.dev.jsonc"
+  }
+}

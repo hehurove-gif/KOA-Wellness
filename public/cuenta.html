@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mi cuenta — KOA Wellness</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="nav">
+  <a class="brand" href="./"><span class="brand-koa">KOA</span><span class="brand-unit">Wellness</span></a>
+  <div class="actions"><a href="./#agenda">Agenda</a><button class="btn btn-sm btn-ghost" id="logout" hidden>Cerrar sesión</button></div>
+</header>
+<main class="page">
+  <p class="msg" id="msg" role="status"></p>
+  <section id="guest" hidden>
+    <form class="panel fields" id="auth">
+      <h2 id="authTitle">Crea tu cuenta</h2>
+      <label id="nameField">Nombre<input name="name" autocomplete="name"></label>
+      <label>Correo<input name="email" type="email" autocomplete="email" required></label>
+      <label>Contraseña (mínimo 8 caracteres)<input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+      <div class="actions"><button class="btn" id="authSubmit">Crear cuenta</button>
+        <button type="button" class="btn btn-ghost" id="switch">Ya tengo cuenta</button></div>
+    </form>
+  </section>
+  <section id="member" hidden>
+    <h2 id="hello"></h2>
+    <p><a id="adminLink" href="admin.html" hidden>Ir al panel de administración</a></p>
+    <div id="selected"></div>
+  </section>
+</main>
+<script type="module" src="cuenta.js"></script>
+</body>
+</html>
