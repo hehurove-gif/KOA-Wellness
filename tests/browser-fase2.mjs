@@ -1,0 +1,41 @@
+// Pruebas de navegador Fase 2 — node tests/browser-fase2.mjs (Stripe simulado)
+import { createRequire } from 'node:module';
+import { serve } from './server.mjs';
+import { signWebhook } from '../src/stripe.js';
+const { chromium } = createRequire(import.meta.url)('playwright');
+
+let fails = 0;
+const t = (name, ok) => { console.log((ok ? 'PASS ' : 'FAIL ') + name); if (!ok) fails++; };
+const realFetch = globalThis.fetch;
+let sent;
+globalThis.fetch = async (url, init) => {
+  if (!String(url).startsWith('https://api.stripe.com')) return realFetch(url, init);
+  sent = new URLSearchParams(init.body);
+  return Response.json({ id: 'cs_1', url: sent.get('success_url') });
+};
+const s = await serve({ STRIPE_SECRET_KEY: 'sk_test', STRIPE_WEBHOOK_SECRET: 'whsec' });
+s.env.DB.raw.prepare(`INSERT INTO posts (id,type,title,price,access_info,published,created_at,updated_at) VALUES ('e1','platica','Plática de sueño',25000,'zoom-123',1,'x','x')`).run();
+const b = await chromium.launch();
+const p = await b.newPage({ viewport: { width: 375, height: 800 } });
+const errors = []; p.on('pageerror', (e) => errors.push(e.message));
+await p.goto(s.url); await p.click('#posts .btn');
+await p.fill('[name=name]', 'Lu'); await p.fill('[name=email]', 'lu@x.com'); await p.fill('[name=password]', 'secreto123'); await p.click('#authSubmit');
+await p.waitForSelector('button:has-text("Pagar boleto")');
+t('Q1 tras crear la cuenta aparece "Pagar boleto"', true);
+await p.click('button:has-text("Pagar boleto")'); await p.waitForURL(/pago=ok/);
+t('Q2 redirige a Stripe y regresa; aún sin boleto', (await p.textContent('#tickets')).includes('Aún no tienes'));
+const raw = JSON.stringify({ type: 'checkout.session.completed', data: { object: { id: 'cs_1', metadata: { reg_id: sent.get('metadata[reg_id]'), amount: '25000' }, amount_total: 25000, currency: 'mxn', payment_status: 'paid' } } });
+await realFetch(`${s.url}api/stripe-webhook`, { method: 'POST', body: raw, headers: { 'Stripe-Signature': await signWebhook(raw, 'whsec') } });
+await p.waitForSelector('text=zoom-123', { timeout: 10000 });
+t('Q3 al confirmar el webhook aparece el boleto y su acceso', true);
+t('Q4 móvil sin scroll horizontal y sin errores JS', await p.evaluate(() => document.documentElement.scrollWidth <= 375) && errors.length === 0);
+await p.screenshot({ path: new URL('boleto.png', import.meta.url).pathname, fullPage: true });
+s.env.DB.raw.prepare("UPDATE users SET role='admin'").run();
+const a = await b.newPage({ viewport: { width: 1280, height: 900 } }); await a.context().addCookies(await p.context().cookies());
+await a.goto(`${s.url}admin.html`); await a.click('button:has-text("Inscritos")'); await a.waitForSelector('text=lu@x.com');
+t('Q5 admin ve a la persona inscrita', true);
+await a.screenshot({ path: new URL('admin.png', import.meta.url).pathname, fullPage: true });
+await a.goto(s.url); await a.waitForSelector('#posts .post'); await a.locator('#agenda').screenshot({ path: new URL('agenda.png', import.meta.url).pathname });
+await b.close(); s.close();
+console.log(fails ? `${fails} fallaron` : 'Todas las pruebas pasaron');
+process.exit(fails ? 1 : 0);

@@ -55,6 +55,12 @@ export async function update({ request, env, params }) {
 }
 
 export async function remove({ env, params }) {
+  // Con boletos (o un pago abierto) no se borra: se perdería el registro de quién pagó.
+  const used = await env.DB.prepare(`SELECT 1 FROM registrations WHERE post_id = ?1
+    AND (status IN ('paid','processing','review','refunded') OR (status = 'pending' AND expires_at > ?2))`)
+    .bind(params[0], Math.floor(Date.now() / 1000)).first();
+  if (used) throw new HttpError(409, 'Tiene boletos o pagos abiertos: quítale "Publicado" en lugar de eliminarla.');
+  await env.DB.prepare('DELETE FROM registrations WHERE post_id = ?1').bind(params[0]).run();
   const r = await env.DB.prepare('DELETE FROM posts WHERE id = ?1').bind(params[0]).run();
   if (!r.meta.changes) throw new HttpError(404, 'No existe la publicación.');
   return json(200, { ok: true });

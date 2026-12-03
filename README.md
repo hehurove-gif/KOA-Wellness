@@ -10,3 +10,24 @@ Sitio estático (`public/`) en un Cloudflare Worker. `worker.js` permite servirl
 4. Abre `https://koa-hub.com/wellness/`.
 
 La ruta tiene prioridad sobre el Custom Domain de `koa-home`; no hace falta cambiar ese repo. Las rutas distinguen mayúsculas: si se necesita otra variante (p. ej. `/WELLNESS`), agrégala a `routes`.
+
+## Panel, cuentas y boletos
+
+Flujo: la persona ve la agenda → crea su cuenta → paga cada evento con Stripe. El boleto solo se confirma con el webhook firmado.
+Admin: `admin.html` (publicaciones: crear, editar, eliminar, ver inscritos).
+
+### Activar en producción (una sola vez)
+1. `npx wrangler d1 create koa-wellness`; pega el `database_id` en `wrangler.jsonc` y descomenta esa línea (quita solo las `//`).
+2. `npx wrangler d1 migrations apply koa-wellness --remote`
+3. En Stripe (modo test primero) → Developers → Webhooks, URL `https://koa-hub.com/wellness/api/stripe-webhook`, eventos:
+   `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `charge.refunded`.
+4. `npx wrangler secret put STRIPE_SECRET_KEY` y `npx wrangler secret put STRIPE_WEBHOOK_SECRET`. Nunca van en el repo.
+5. Commit y push.
+6. Crea tu cuenta en `cuenta.html` y hazla admin:
+   `npx wrangler d1 execute koa-wellness --remote --command "UPDATE users SET role='admin' WHERE email='TU-CORREO'"`
+
+### Desarrollo
+`npx wrangler d1 migrations apply koa-wellness --local -c wrangler.dev.jsonc` y `npm run dev`. Pruebas: `npm test`.
+
+### Pendiente
+Recuperar contraseña y verificar correo (requieren un proveedor de correo), cupo máximo por evento y aviso de privacidad.

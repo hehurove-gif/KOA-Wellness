@@ -2,6 +2,7 @@
 import { json, HttpError } from './http.js';
 import { register, login, logout, currentUser } from './auth.js';
 import * as posts from './posts.js';
+import * as tickets from './tickets.js';
 
 // [método, ruta, manejador, acceso]
 const ROUTES = [
@@ -10,6 +11,10 @@ const ROUTES = [
   ['POST', /^\/api\/login$/, login],
   ['POST', /^\/api\/logout$/, logout],
   ['GET', /^\/api\/me$/, ({ user }) => json(200, { user: user && { email: user.email, name: user.name, role: user.role } }), 'optional'],
+  ['POST', /^\/api\/checkout$/, tickets.checkout, 'user'],
+  ['GET', /^\/api\/tickets$/, tickets.mine, 'user'],
+  ['POST', /^\/api\/stripe-webhook$/, tickets.webhook], // autenticado por firma
+  ['GET', /^\/api\/admin\/posts\/([\w-]+)\/registrations$/, tickets.attendees, 'admin'],
   ['GET', /^\/api\/admin\/posts$/, posts.listAll, 'admin'],
   ['POST', /^\/api\/admin\/posts$/, posts.create, 'admin'],
   ['PUT', /^\/api\/admin\/posts\/([\w-]+)$/, posts.update, 'admin'],

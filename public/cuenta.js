@@ -1,7 +1,33 @@
-import { api, el, card, say } from './common.js';
+import { api, el, card, say, when } from './common.js';
 
 const $ = (id) => document.getElementById(id);
-const eventId = new URLSearchParams(location.search).get('evento');
+const query = new URLSearchParams(location.search);
+const eventId = query.get('evento');
+const STATUS = { paid: 'Boleto confirmado', processing: 'Pago en proceso', review: 'Pago en revisión', refunded: 'Reembolsado' };
+
+async function loadTickets() {
+  const { tickets } = await api('tickets');
+  $('tickets').replaceChildren(...(tickets.length ? tickets.map((t) => el('article', { className: 'panel' },
+    el('h3', { textContent: t.title }),
+    el('p', { textContent: [STATUS[t.status], when(t.starts_at), t.location].filter(Boolean).join(' · ') }),
+    t.access_info && el('p', { textContent: `Tu acceso: ${t.access_info}` }))) : [el('p', { textContent: 'Aún no tienes boletos.' })]));
+  return tickets;
+}
+
+function buyButton(post) {
+  const button = el('button', { className: 'btn', textContent: post.price ? 'Pagar boleto' : 'Inscribirme gratis' });
+  button.onclick = async () => {
+    button.disabled = true;
+    try {
+      const result = await api('checkout', 'POST', { postId: post.id });
+      if (result.url) { location.assign(result.url); return; }
+      say($('msg'), '¡Listo! Ya estás inscrito.');
+      await show();
+    } catch (error) { say($('msg'), error.message, true); }
+    button.disabled = false;
+  };
+  return button;
+}
 let isLogin = false;
 
 function setMode(login) {
@@ -24,8 +50,15 @@ async function show() {
   $('hello').textContent = `Hola, ${user.name}`;
   $('adminLink').hidden = user.role !== 'admin';
   const { posts } = await api('posts');
+  const tickets = await loadTickets();
   const post = posts.find((p) => p.id === eventId);
-  $('selected').replaceChildren(...(post ? [card(post)] : [el('p', {}, el('a', { href: './#agenda', textContent: 'Ver la agenda' }))]));
+  const owned = tickets.some((t) => t.post_id === eventId && t.status !== 'refunded');
+  $('selected').replaceChildren(post && !owned ? card(post, buyButton(post)) : el('p', {}, el('a', { href: './#agenda', textContent: 'Ver la agenda' })));
+  if (query.get('pago') === 'ok') {
+    say($('msg'), 'Gracias. Tu boleto aparece abajo en cuanto Stripe confirme el pago.');
+    // El webhook puede tardar unos segundos.
+    for (let i = 0; i < 4; i++) { await new Promise((ok) => setTimeout(ok, 3000)); await loadTickets(); }
+  }
 }
 
 $('auth').onsubmit = async (e) => {

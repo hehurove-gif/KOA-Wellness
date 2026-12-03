@@ -11,4 +11,7 @@
     { "pattern": "koa-hub.com/wellness*", "zone_name": "koa-hub.com" },
     { "pattern": "koa-hub.com/Wellness*", "zone_name": "koa-hub.com" }
   ]
+
+  // Base de datos del panel. Comentada hasta crearla (un id falso rompe el despliegue). Pasos en README.md.
+  // ,"d1_databases": [{ "binding": "DB", "database_name": "koa-wellness", "database_id": "PEGAR-ID", "migrations_dir": "migrations" }]
 }

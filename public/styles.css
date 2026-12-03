@@ -161,3 +161,4 @@ html.skel-on .eyebrow[data-sk="text"]{--sk-lh:1.65}
 .msg{min-height:1.5em;font-weight:600;color:var(--sage-700)}
 .msg.error{color:#9b2c2c}
 [hidden]{display:none !important}
+.page h2{font-size:1.6rem}
