@@ -23,6 +23,7 @@ await p.fill('[name=name]', 'Lu'); await p.fill('[name=email]', 'lu@x.com'); awa
 await p.waitForSelector('button:has-text("Pagar boleto")');
 t('Q1 tras crear la cuenta aparece "Pagar boleto"', true);
 await p.click('button:has-text("Pagar boleto")'); await p.waitForURL(/pago=ok/);
+await p.waitForSelector('#tickets p');
 t('Q2 redirige a Stripe y regresa; aún sin boleto', (await p.textContent('#tickets')).includes('Aún no tienes'));
 const raw = JSON.stringify({ type: 'checkout.session.completed', data: { object: { id: 'cs_1', metadata: { reg_id: sent.get('metadata[reg_id]'), amount: '25000' }, amount_total: 25000, currency: 'mxn', payment_status: 'paid' } } });
 await realFetch(`${s.url}api/stripe-webhook`, { method: 'POST', body: raw, headers: { 'Stripe-Signature': await signWebhook(raw, 'whsec') } });

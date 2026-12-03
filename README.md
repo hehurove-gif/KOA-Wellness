@@ -17,6 +17,8 @@ Flujo: la persona ve la agenda → crea su cuenta → paga cada evento con Strip
 Admin: `admin.html` (publicaciones: crear, editar, eliminar, ver inscritos).
 
 ### Activar en producción (una sola vez)
+Requiere el plan **Workers Paid**: cifrar contraseñas usa más CPU que los 10 ms por petición del plan gratuito.
+
 1. `npx wrangler d1 create koa-wellness`; pega el `database_id` en `wrangler.jsonc` y descomenta esa línea (quita solo las `//`).
 2. `npx wrangler d1 migrations apply koa-wellness --remote`
 3. En Stripe (modo test primero) → Developers → Webhooks, URL `https://koa-hub.com/wellness/api/stripe-webhook`, eventos:
