@@ -14,8 +14,8 @@ const t = (name, ok) => { console.log((ok ? 'PASS ' : 'FAIL ') + name); if (!ok)
   t('T2 H1 visible', await p.isVisible('h1'));
   for (const id of ['esencia','roh','magic','crear','comunidad','unete'])
     t(`T3 sección #${id} existe`, await p.$('#' + id) !== null);
-  t('T4 4 ofertas en "Qué creamos"', (await p.$$('.offer')).length === 4);
-  t('T5 6 retornos ROH', (await p.$$('.stat')).length === 6);
+  t('T4 4 ofertas en "Qué creamos"', (await p.$$('#crear .offer')).length === 4);
+  t('T5 5 retornos ROH (energía, claridad, presencia, conexión, vida)', (await p.$$('.stat')).length === 5);
   const bg = await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--sage-500').trim());
   t('T6 paleta verde pastel cargada', bg === '#7fae76');
   await p.fill('#email', 'malo'); await p.click('.join-form button');
