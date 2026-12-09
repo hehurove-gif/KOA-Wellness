@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;800&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="koa-shared/koa-footer.css">
 <script>
 /* Esqueletos de carga: solo con JS (sin JS el contenido nunca se oculta). Se retiran en load + fuentes, o a los 3.5 s. */
 (function(){var d=document,h=d.documentElement,done=false,els=[];
@@ -303,19 +304,12 @@ check();})();
   </section>
 </main>
 
-<footer class="footer">
-  <p class="brand" data-sk="text"><span class="brand-koa">KOA</span><span class="brand-unit">Wellness</span></p>
-  <p data-sk="text">Bienestar en alta definición</p>
-  <p data-sk="text">Transforma · Supera · Conecta — Wellness → Volver a ti.</p>
-  <nav class="footer-sites" aria-label="Ecosistema KOA">
-    <a data-sk href="https://koa-hub.com/">KOA HUB</a>
-    <a data-sk href="https://koa-hub.com/esports/">KOA eSPORTS</a>
-    <a data-sk href="https://koa-hub.com/#detalle-sports">KOA SPORTS</a>
-    <a data-sk href="#top" aria-current="page">KOA WELLNESS</a>
-  </nav>
-  <p class="small" data-sk="text">© <span id="year">2026</span> KOA. La vida no se repite. Compártela.</p>
-  <p class="small" data-sk="text">Developed by <a href="https://hetor.dev">Hetor</a></p>
+<footer class="koa-footer" data-koa-footer data-current="wellness">
+  <div class="koa-footer__inner">
+    <p><a href="https://koa-hub.com/">KOA HUB</a> · <a href="https://koa-hub.com/esports/">KOA eSPORTS</a> · <a href="https://koa-hub.com/Xhock/">KOA XHOCK</a> · <a href="https://koa-hub.com/wellness/">KOA WELLNESS</a></p>
+  </div>
 </footer>
+<script src="koa-shared/koa-footer.js" defer></script>
 <script src="app.js"></script>
 <script type="module" src="agenda.js"></script>
 <script src="/js/analytics.js" defer></script>

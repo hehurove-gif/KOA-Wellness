@@ -1,0 +1,216 @@
+/* ==========================================================================
+   KOA — FOOTER COMPARTIDO (HUB, eSPORTS, XHOCK, WELLNESS)
+   Fuente única: KOA-HOME/public/shared/. Se copia tal cual a cada sitio
+   (scripts/sync-shared.sh). Autocontenido: no depende de Bootstrap ni de las
+   variables de cada sitio, así que se ve igual en los cuatro.
+   ========================================================================== */
+
+.koa-footer {
+  --kf-bg: #0a0a08;
+  --kf-text: #f6f4f5;
+  --kf-muted: rgba(246, 244, 245, 0.64);
+  --kf-line: rgba(246, 244, 245, 0.14);
+  --kf-soft: rgba(246, 244, 245, 0.06);
+  --kf-red: #e20714;
+  --kf-esports: #8198c5;
+  --kf-sports: #cab834;
+  --kf-wellness: #ab9f7a;
+  position: relative;
+  display: block;
+  padding-top: clamp(3rem, 6vw, 5rem);
+  border-top: 1px solid var(--kf-line);
+  background: var(--kf-bg);
+  color: var(--kf-text);
+  font-family: "Manrope", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.koa-footer *,
+.koa-footer *::before,
+.koa-footer *::after { box-sizing: border-box; }
+
+.koa-footer a { color: inherit; text-decoration: none; }
+.koa-footer ul { margin: 0; padding: 0; list-style: none; }
+.koa-footer p { margin: 0; }
+
+.koa-footer__inner {
+  width: 100%;
+  max-width: 1180px;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 3rem);
+}
+
+.koa-footer__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2.5rem;
+  padding-bottom: clamp(2.5rem, 5vw, 3.5rem);
+}
+
+@media (min-width: 768px) {
+  .koa-footer__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .koa-footer__brand { grid-column: 1 / -1; }
+}
+
+@media (min-width: 992px) {
+  .koa-footer__grid { grid-template-columns: 1.1fr 0.9fr 1.3fr; gap: 3rem; }
+  .koa-footer__brand { grid-column: auto; }
+}
+
+/* ---- Marca ---- */
+.koa-footer__logo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.koa-footer__logo-link img { width: 3.6rem; height: auto; display: block; }
+
+.koa-footer__word {
+  font-family: "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+}
+
+.koa-footer__text {
+  max-width: 26rem;
+  margin-top: 1.25rem !important;
+  color: var(--kf-muted);
+  font-size: 0.88rem;
+}
+
+/* ---- Encabezados ---- */
+.koa-footer__heading {
+  margin: 0 0 1rem;
+  color: var(--kf-muted);
+  font-family: "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* ---- Redes ---- */
+.koa-footer__social { display: flex; flex-direction: column; gap: 0.7rem; }
+
+.koa-footer__social-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-height: 34px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: color 0.2s ease;
+}
+
+.koa-footer__social-row:hover,
+.koa-footer__social-row:focus-visible { color: var(--kf-red); }
+
+.koa-footer__tile {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  background: #f6f4f5;
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+}
+
+.koa-footer__tile img { width: 22px; height: 22px; object-fit: contain; display: block; }
+.koa-footer__tile--esports { background: #17171a; }
+.koa-footer__tile--sports { background: #cab834; }
+.koa-footer__tile--wellness { background: #ab9f7a; }
+.koa-footer__tile--hub { background: #17171a; }
+.koa-footer__tile--esports img,
+.koa-footer__tile--sports img,
+.koa-footer__tile--wellness img,
+.koa-footer__tile--hub img { width: 26px; height: auto; max-width: none; }
+.koa-footer__tile--esports img { width: 28px; }
+
+/* ---- Conexiones a los demás sitios KOA ---- */
+.koa-footer__sites { display: flex; flex-direction: column; gap: 0.6rem; }
+
+.koa-footer__site {
+  --kf-accent: var(--kf-red);
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.55rem 0.75rem 0.55rem 0.55rem;
+  border: 1px solid var(--kf-line);
+  border-left: 3px solid var(--kf-accent);
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.koa-footer__site--hub { --kf-accent: var(--kf-red); }
+.koa-footer__site--esports { --kf-accent: var(--kf-esports); }
+.koa-footer__site--sports { --kf-accent: var(--kf-sports); }
+.koa-footer__site--wellness { --kf-accent: var(--kf-wellness); }
+
+.koa-footer__site:hover,
+.koa-footer__site:focus-visible {
+  background: var(--kf-soft);
+  border-color: var(--kf-accent);
+  transform: translateX(3px);
+}
+
+.koa-footer__site[aria-current="page"] { background: var(--kf-soft); }
+
+.koa-footer__site-text { display: flex; flex: 1; flex-direction: column; gap: 0.15rem; min-width: 0; }
+.koa-footer__site-name { font-weight: 700; font-size: 0.86rem; }
+.koa-footer__site-hint { color: var(--kf-muted); font-size: 0.72rem; font-weight: 500; line-height: 1.35; }
+
+.koa-footer__site-arrow {
+  flex-shrink: 0;
+  color: var(--kf-accent);
+  font-size: 1rem;
+  font-weight: 700;
+  transition: transform 0.2s ease;
+}
+
+.koa-footer__site:hover .koa-footer__site-arrow,
+.koa-footer__site:focus-visible .koa-footer__site-arrow { transform: translate(2px, -2px); }
+
+.koa-footer a:focus-visible { outline: 2px solid #ff545b; outline-offset: 3px; }
+
+/* ---- Barra inferior ---- */
+.koa-footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  padding-block: 1.5rem;
+  border-top: 1px solid var(--kf-line);
+  color: var(--kf-muted);
+  font-size: 0.72rem;
+}
+
+.koa-footer__legal { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; }
+.koa-footer__legal a,
+.koa-footer__legal button {
+  color: inherit;
+  font: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.koa-footer__legal a:hover,
+.koa-footer__legal button:hover { color: var(--kf-text); }
+
+.koa-footer__credit a { color: inherit; font-weight: 700; text-decoration: underline; }
+
+@media (prefers-reduced-motion: reduce) {
+  .koa-footer__site,
+  .koa-footer__site-arrow,
+  .koa-footer__social-row { transition: none; }
+  .koa-footer__site:hover,
+  .koa-footer__site:focus-visible,
+  .koa-footer__site:hover .koa-footer__site-arrow,
+  .koa-footer__site:focus-visible .koa-footer__site-arrow { transform: none; }
+}
