@@ -137,6 +137,13 @@
       '<p class="koa-footer__credit" data-i18n-skip>Developed by <a href="https://hetor.dev">Hetor</a></p>' +
       "</div></div>";
 
+    /* Aparición al scroll (la anima koa-scroll.js si el sitio lo carga). */
+    host.querySelectorAll(".koa-footer__brand, .koa-footer__grid > div, .koa-footer__grid > nav").forEach(function (b, i) {
+      b.setAttribute("data-koa-reveal", "");
+      b.setAttribute("data-koa-delay", String(Math.min(i, 3) * 80));
+    });
+    host.querySelector(".koa-footer__bottom").setAttribute("data-koa-reveal", "fade");
+
     var slot = host.querySelector(".koa-footer__legal-slot");
     if (legal) {
       legal.classList.add("koa-footer__legal");
@@ -144,6 +151,7 @@
     } else if (slot) {
       slot.parentNode.removeChild(slot);
     }
+    host.dispatchEvent(new CustomEvent("koa:footer-ready", { bubbles: true }));
   }
 
   render();

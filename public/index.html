@@ -11,6 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;800&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="koa-shared/koa-footer.css">
+<link rel="stylesheet" href="koa-shared/koa-scroll.css">
 <script>
 /* Esqueletos de carga: solo con JS (sin JS el contenido nunca se oculta). Se retiran en load + fuentes, o a los 3.5 s. */
 (function(){var d=document,h=d.documentElement,done=false,els=[];
@@ -203,14 +204,14 @@ check();})();
   </section>
 
   <section id="agenda" class="section">
-    <div class="center">
+    <div class="center" data-koa-reveal>
       <p class="eyebrow" data-sk="text">Experiencias</p>
       <h2 data-sk="text">Todo lo que se vive con fecha</h2>
       <p class="lead narrow" data-sk="text">Retiros como Re:Live, talleres y cursos (marca personal, NeuroJOY), fines de semana de aprendizaje y
         conferencias Salud 360. Se filtra por formato, modalidad y dimensión del ROH.</p>
     </div>
-    <div class="agenda" id="posts" aria-live="polite"><p class="empty">Muy pronto publicaremos nuevas experiencias.</p></div>
-    <p class="center"><a class="btn" data-sk href="cuenta.html">Registrarse, pagar o apartar lugar</a></p>
+    <div class="agenda" id="posts" aria-live="polite" data-koa-reveal><p class="empty">Muy pronto publicaremos nuevas experiencias.</p></div>
+    <p class="center" data-koa-reveal><a class="btn" data-sk href="cuenta.html">Registrarse, pagar o apartar lugar</a></p>
   </section>
 
   <section class="section">
@@ -310,6 +311,7 @@ check();})();
   </div>
 </footer>
 <script src="koa-shared/koa-footer.js" defer></script>
+<script src="koa-shared/koa-scroll.js" defer></script>
 <script src="app.js"></script>
 <script type="module" src="agenda.js"></script>
 <script src="/js/analytics.js" defer></script>
