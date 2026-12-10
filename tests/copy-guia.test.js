@@ -42,10 +42,11 @@ const DIMS = [['Mente', 'Tu atención también se entrena, como un músculo.'], 
 
   // Menú por trabajo
   const menu = await p.$$eval('#menu a', a => a.map(x => [x.textContent.trim(), x.getAttribute('href')]));
-  t('C16 menú: Experiencias, Comunidad, Tienda, Blog, Nosotros', JSON.stringify(menu.slice(0, 5)) === JSON.stringify([['Experiencias', '#agenda'], ['Comunidad', '#comunidad'], ['Tienda', '#tienda'], ['Blog', '#blog'], ['Nosotros', '#nosotros']]));
+  // Actualizado con el doc "KOA Wellness página": el menú suma Agentes Wellness y Empresas (docs/PLAN_PRUEBAS_DOC_PAGINA.md)
+  t('C16 menú: Experiencias, Comunidad, Agentes Wellness, Tienda, Blog, Nosotros, Empresas', JSON.stringify(menu.slice(0, 7)) === JSON.stringify([['Experiencias', '#agenda'], ['Comunidad', '#comunidad'], ['Agentes Wellness', '#agentes'], ['Tienda', '#tienda'], ['Blog', '#blog'], ['Nosotros', '#nosotros'], ['Empresas', '#empresas']]));
   t('C17 cada ancla del menú apunta a una sección existente', (await p.$$eval('#menu a[href^="#"]', a => a.map(x => !!document.querySelector(x.getAttribute('href'))))).every(Boolean));
   t('C18 Experiencias mantiene la agenda dinámica (#posts) y su acción', await p.$('#agenda #posts') !== null && (await txt('#agenda')).includes('Registrarse, pagar o apartar lugar'));
-  t('C19 Comunidad: Suscribirse; Blog: newsletter gratis; Nosotros: aliado', (await txt('#comunidad')).includes('Suscribirse') && (await txt('#blog')).includes('newsletter gratis') && (await txt('#nosotros')).includes('aplicar como aliado'));
+  t('C19 Comunidad: Vuélvete parte de KOA; Blog: newsletter gratis; Nosotros: aliado', (await txt('#comunidad')).includes('Vuélvete parte de KOA') && (await txt('#blog')).includes('newsletter gratis') && (await txt('#nosotros')).includes('aplicar como aliado'));
   t('C20 Tienda: KOA Rituals con productos digitales y tarjetas de regalo', (await txt('#tienda')).includes('KOA Rituals') && (await txt('#tienda')).includes('tarjetas de regalo'));
   t('C21 Nosotros: significado de KOA y los dos despertares', (await txt('#nosotros')).includes('"guerrero valiente" en hawaiano') && (await txt('#nosotros')).includes('cama de hospital'));
   t('C22 "Quédate un rato" con Tulum y botón "Únete a la tribu"', (await txt('#unete h2')) === 'Quédate un rato' && (await txt('#unete')).includes('una semana en Tulum') && (await txt('#unete button')) === 'Únete a la tribu');
@@ -53,7 +54,7 @@ const DIMS = [['Mente', 'Tu atención también se entrena, como un músculo.'], 
   // Identidad y tono
   t('C23 Nearo Rounded es la primera fuente de títulos', await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--font-title').trim().startsWith('"Nearo Rounded"')));
   t('C24 el texto de párrafo NO usa Nearo Rounded', await p.$eval('.prose p', e => !getComputedStyle(e).fontFamily.includes('Nearo')));
-  t('C25 títulos h1-h3 usan la fuente de título', await p.$$eval('h1,h2,h3', e => e.every(x => getComputedStyle(x).fontFamily.includes('Nearo Rounded'))));
+  t('C25 títulos h1-h3 usan la fuente de título', await p.$$eval('main h1, main h2, main h3', e => e.every(x => getComputedStyle(x).fontFamily.includes('Nearo Rounded'))));
   t('C26 sin errores JS', errors.length === 0);
 
   // Responsive

@@ -9,11 +9,14 @@ menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
   menu.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false');
 }));
 
-// Animación al hacer scroll
-const io = new IntersectionObserver(entries => entries.forEach(e => {
-  if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
-}), { threshold: 0.12 });
-document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+// Animación al hacer scroll. Solo se oculta algo si este JS marca html.reveal-on (sin JS todo se ve).
+if ('IntersectionObserver' in window) {
+  document.documentElement.classList.add('reveal-on');
+  const io = new IntersectionObserver(entries => entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+  }), { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+}
 
 // Formulario (validación en cliente; sin backend aún)
 document.getElementById('joinForm').addEventListener('submit', e => {
