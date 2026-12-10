@@ -20,7 +20,7 @@
 
   function currentSite() {
     var f = document.querySelector("footer[data-current]");
-    return f ? f.getAttribute("data-current") : "";
+    return f ? f.getAttribute("data-current") : (doc.getAttribute("data-koa-site") || "");
   }
 
   /* ---------- barra de progreso ---------- */
