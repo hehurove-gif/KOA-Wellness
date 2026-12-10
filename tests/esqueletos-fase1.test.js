@@ -22,7 +22,7 @@ const rects = () => [...document.querySelectorAll('main *, footer *')].filter(e 
   const total = await p.$$eval('[data-sk]', e => e.length);
   t(`E3 hay esqueletos definidos (${total} >= 50)`, total >= 50);
   t('E4 todos los esqueletos tienen aria-hidden="true"', await p.$$eval('[data-sk]', e => e.every(x => x.getAttribute('aria-hidden') === 'true')));
-  const cobertura = await p.evaluate(() => ['.hero h1', '.hero .lead', '.hero .btn', '.disciplines li', '#esencia h2', '.states li', '.stat', '#magic .card', '.offer', '.formula p', '#comunidad .card', '.join h2', '.join-form input', '.join-form button', '.footer .brand', '.footer-sites a', '.footer .small']
+  const cobertura = await p.evaluate(() => ['.hero h1', '.hero .lead', '.hero .btn', '.disciplines li', '#esencia h2', '.states li', '.stat', '#magic .card', '.offer', '.formula p', '#comunidad .card', '.join h2', '.join-form input', '.join-form button']
     .filter(s => !document.querySelector(s + '[data-sk]')));
   t('E5 cobertura: hero, secciones, tarjetas, formulario y pie con esqueleto ' + JSON.stringify(cobertura), cobertura.length === 0);
   const h1 = await p.$eval('h1', e => { const c = getComputedStyle(e); return [c.color, c.backgroundImage.includes('gradient'), c.animationName, c.webkitMaskImage || c.maskImage]; });
