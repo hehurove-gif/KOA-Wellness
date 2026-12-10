@@ -92,6 +92,13 @@
     });
   }
 
+  /* Ancla "arriba" de la página actual: la primera que exista (#top, #inicio, #home). */
+  function topAnchor() {
+    var ids = ["top", "inicio", "home"];
+    for (var i = 0; i < ids.length; i++) if (document.getElementById(ids[i])) return "#" + ids[i];
+    return "#";
+  }
+
   function language() {
     var l = (document.documentElement.lang || "es").slice(0, 2).toLowerCase();
     return T[l] ? l : "es";
@@ -104,7 +111,7 @@
       var here = s.id === current;
       var tile = s.id === "hub" ? "hub" : s.id;
       return (
-        '<li><a class="koa-footer__site koa-footer__site--' + s.id + '" href="' + (here ? "#top" : s.url) + '"' +
+        '<li><a class="koa-footer__site koa-footer__site--' + s.id + '" href="' + (here ? topAnchor() : s.url) + '"' +
         (here ? ' aria-current="page"' : "") + ' data-site="' + s.id + '">' +
         '<span class="koa-footer__tile koa-footer__tile--' + tile + '" aria-hidden="true"><img src="' + IMG + s.logo + '" alt="" width="28" height="12" loading="lazy"></span>' +
         '<span class="koa-footer__site-text"><span class="koa-footer__site-name">' + esc(s.name) + "</span>" +

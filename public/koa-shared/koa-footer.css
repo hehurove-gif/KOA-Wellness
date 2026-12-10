@@ -205,6 +205,15 @@
 
 .koa-footer__credit a { color: inherit; font-weight: 700; text-decoration: underline; }
 
+/* Áreas táctiles de al menos 24 px en los enlaces de la barra inferior */
+.koa-footer__bottom a,
+.koa-footer__bottom button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  min-width: 24px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .koa-footer__site,
   .koa-footer__site-arrow,
