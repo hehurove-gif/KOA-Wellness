@@ -4,6 +4,8 @@
   "main": "./worker.js",
   "compatibility_date": "2026-11-01",
   "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
-  "vars": { "GOOGLE_CLIENT_ID": "", "ADMIN_EMAILS": "" },
+  "vars": { "GOOGLE_CLIENT_ID": "", "ADMIN_EMAILS": "", "PWNED_CHECK": "off" },
+  "durable_objects": { "bindings": [{ "name": "LIVE", "class_name": "LiveHub" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LiveHub"] }],
   "d1_databases": [{ "binding": "DB", "database_name": "koa-wellness", "database_id": "local", "migrations_dir": "migrations" }]
 }

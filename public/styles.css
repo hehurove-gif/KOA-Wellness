@@ -307,3 +307,5 @@ html.koa-scroll-on .card[data-koa-reveal].koa-in{transition:opacity .6s var(--ea
   .fields .two{grid-template-columns:1fr}
 }
 .page:has(.admin-grid){max-width:1100px}
+.audit ul{list-style:none;padding:0;margin:12px 0 0;font-size:.85rem;display:grid;gap:4px;max-height:320px;overflow:auto}.audit summary{cursor:pointer;font-weight:700}
+.link{background:none;border:0;padding:0;color:var(--sage-700);text-decoration:underline;cursor:pointer;font:inherit}.sessions{padding-left:18px;display:grid;gap:6px}.btn-danger{background:#9b2c2c;color:#fff}

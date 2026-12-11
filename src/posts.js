@@ -1,5 +1,7 @@
 // Publicaciones: listado público y CRUD de administración.
 import { json, HttpError, nowIso, readJson } from './http.js';
+import { publish } from './live.js';
+import { audit } from './audit.js';
 
 // 'platica' es el tipo interno de las conferencias (Salud 360): en el sitio se muestra como "Conferencia".
 const TYPES = ['curso', 'platica', 'contenido'];
@@ -40,25 +42,29 @@ export async function listAll({ env }) {
   return json(200, { posts: results });
 }
 
-export async function create({ request, env }) {
+export async function create({ request, env, user }) {
   const p = clean(await readJson(request));
   const id = crypto.randomUUID();
   await env.DB.prepare(`INSERT INTO posts (id, type, title, description, starts_at, location, price, image_url, access_info, published, speaker, modality, created_at, updated_at)
     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?13)`)
     .bind(id, p.type, p.title, p.description, p.starts_at, p.location, p.price, p.image_url, p.access_info, p.published, p.speaker, p.modality, nowIso()).run();
+  await audit(env, request, 'post_create', user.id, id);
+  await publish(env, ['public', 'admin'], { type: 'posts' });
   return json(201, { id });
 }
 
-export async function update({ request, env, params }) {
+export async function update({ request, env, params, user }) {
   const p = clean(await readJson(request));
   const r = await env.DB.prepare(`UPDATE posts SET type=?2, title=?3, description=?4, starts_at=?5, location=?6, price=?7, image_url=?8,
     access_info=?9, published=?10, speaker=?11, modality=?12, updated_at=?13 WHERE id=?1`)
     .bind(params[0], p.type, p.title, p.description, p.starts_at, p.location, p.price, p.image_url, p.access_info, p.published, p.speaker, p.modality, nowIso()).run();
   if (!r.meta.changes) throw new HttpError(404, 'No existe la publicación.');
+  await audit(env, request, 'post_update', user.id, params[0]);
+  await publish(env, ['public', 'admin'], { type: 'posts' });
   return json(200, { ok: true });
 }
 
-export async function remove({ env, params }) {
+export async function remove({ request, env, params, user }) {
   // Con boletos (o un pago abierto) no se borra: se perdería el registro de quién pagó.
   const used = await env.DB.prepare(`SELECT 1 FROM registrations WHERE post_id = ?1
     AND (status IN ('paid','processing','review','refunded') OR (status = 'pending' AND expires_at > ?2))`)
@@ -67,5 +73,7 @@ export async function remove({ env, params }) {
   await env.DB.prepare('DELETE FROM registrations WHERE post_id = ?1').bind(params[0]).run();
   const r = await env.DB.prepare('DELETE FROM posts WHERE id = ?1').bind(params[0]).run();
   if (!r.meta.changes) throw new HttpError(404, 'No existe la publicación.');
+  await audit(env, request, 'post_delete', user.id, params[0]);
+  await publish(env, ['public', 'admin'], { type: 'posts' });
   return json(200, { ok: true });
 }

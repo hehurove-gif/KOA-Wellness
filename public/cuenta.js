@@ -42,6 +42,8 @@ function buyButton(post) {
   return button;
 }
 let isLogin = false;
+let cfg = {};
+try { cfg = await api('config'); } catch { /* sin config: formulario básico */ }
 
 function setMode(login) {
   isLogin = login;
@@ -49,11 +51,13 @@ function setMode(login) {
   $('authSubmit').textContent = login ? 'Entrar' : 'Crear cuenta';
   $('switch').textContent = login ? 'Quiero crear una cuenta' : 'Ya tengo cuenta';
   $('nameField').hidden = login;
+  $('forgotLink').hidden = !(login && cfg.mail);
 }
 $('switch').onclick = () => { setMode(!isLogin); say($('msg'), ''); };
 
 async function show() {
-  const { user } = await api('me');
+  // /account valida la sesión en la base de datos: una sesión revocada (cambio de clave, "cerrar en todos lados") se nota al instante.
+  const { user } = await api('account').catch(() => ({ user: null }));
   $('guest').hidden = !!user;
   $('member').hidden = $('logout').hidden = !user;
   if (!user) {
@@ -61,6 +65,7 @@ async function show() {
     return;
   }
   $('hello').textContent = `Hola, ${user.name}`;
+  loadSecurity().catch(() => {});
   $('adminLink').hidden = user.role !== 'admin';
   const { posts } = await api('posts');
   const tickets = await loadTickets();
@@ -88,3 +93,62 @@ mountGoogle($('googleBtn'), { onDone: () => { say($('msg'), ''); show(); }, onEr
   .then((on) => { $('googleBox').hidden = !on; });
 $('logout').onclick = async () => { await api('logout', 'POST', {}); location.reload(); };
 show().catch((error) => say($('msg'), error.message, true));
+
+// ---- Seguridad de la cuenta ----
+const fail = (error) => say($('msg'), error.message, true);
+const post = (path, body, ok) => api(path, 'POST', body).then((r) => { if (ok) say($('msg'), ok); return r; }).catch((e) => { fail(e); throw e; });
+
+async function loadSecurity() {
+  const { user, hasPassword, sessions } = await api('account');
+  $('adminLink').hidden = user.role !== 'admin'; // rol leído de la base de datos
+  $('verified').textContent = user.verified ? 'Correo verificado ✓' : 'Tu correo aún no está verificado.';
+  if (!user.verified && cfg.mail) {
+    const b = el('button', { type: 'button', className: 'btn btn-sm btn-ghost', textContent: 'Reenviar verificación' });
+    b.onclick = () => post('verify/send', {}, 'Te enviamos un correo de verificación.').catch(() => {});
+    $('verified').append(' ', b);
+  }
+  $('profile').elements.name.value = user.name;
+  $('curField').hidden = $('delPw').hidden = !hasPassword;
+  $('pwForm').elements.current.required = $('delForm').elements.password.required = hasPassword;
+  $('sessions').replaceChildren(...sessions.map((x) => {
+    const li = el('li', { textContent: `${x.current ? 'Esta sesión · ' : ''}${(x.ua || 'Dispositivo').slice(0, 60)} · desde ${new Date(x.created_at).toLocaleDateString('es-MX')}` });
+    if (!x.current) {
+      const b = el('button', { type: 'button', className: 'btn btn-sm btn-ghost', textContent: 'Cerrar' });
+      b.onclick = async () => { await post('account/revoke-session', { id: x.id }, 'Sesión cerrada.').catch(() => {}); loadSecurity(); };
+      li.append(' ', b);
+    }
+    return li;
+  }));
+}
+$('profile').onsubmit = async (e) => { e.preventDefault(); try { await post('account/profile', { name: e.target.elements.name.value }, 'Nombre actualizado.'); await show(); } catch { /* ya mostrado */ } };
+$('pwForm').onsubmit = async (e) => {
+  e.preventDefault();
+  try { await post('password/change', Object.fromEntries(new FormData(e.target)), 'Contraseña actualizada. Cerramos tus otras sesiones.'); e.target.reset(); await loadSecurity(); } catch { /* ya mostrado */ }
+};
+$('logoutAll').onclick = async () => { try { await post('account/logout-all', {}); location.reload(); } catch { /* ya mostrado */ } };
+$('delForm').onsubmit = async (e) => {
+  e.preventDefault();
+  if (!confirm('¿Eliminar tu cuenta definitivamente?')) return;
+  try { await post('account/delete', Object.fromEntries(new FormData(e.target))); location.reload(); } catch { /* ya mostrado */ }
+};
+
+// ---- Recuperar contraseña ----
+$('forgotLink').onclick = () => { $('auth').hidden = true; $('forgot').hidden = false; };
+$('forgotBack').onclick = () => { $('forgot').hidden = true; $('auth').hidden = false; };
+$('forgot').onsubmit = async (e) => {
+  e.preventDefault();
+  try { await post('password/forgot', { email: e.target.elements.email.value }, 'Si el correo existe, te enviamos un enlace (vence en 30 minutos).'); } catch { /* ya mostrado */ }
+};
+
+// ---- Enlaces de correo: ?reset=TOKEN y ?verificar=TOKEN (el token sale de la barra de direcciones al usarse) ----
+const tokenIn = (k) => { const t = query.get(k); if (t) history.replaceState(null, '', location.pathname); return t; };
+const resetToken = tokenIn('reset');
+const verifyToken = tokenIn('verificar');
+if (resetToken) {
+  $('guest').hidden = true; $('reset').hidden = false;
+  $('reset').onsubmit = async (e) => {
+    e.preventDefault();
+    try { await post('password/reset', { token: resetToken, password: e.target.elements.password.value }, 'Contraseña actualizada. Ya puedes iniciar sesión.'); $('reset').hidden = true; await show(); setMode(true); } catch { /* ya mostrado */ }
+  };
+}
+if (verifyToken) post('verify', { token: verifyToken }, 'Correo verificado ✓').then(() => show()).catch(() => {});

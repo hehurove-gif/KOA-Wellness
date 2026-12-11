@@ -1,5 +1,6 @@
 // Lista de asistentes por evento y control de acceso con la cámara (jsQR, como en plantilla-stripe).
 import { api, el, say, when } from './common.js';
+import { connectLive } from './live.js';
 
 const $ = (id) => document.getElementById(id);
 const STATUS = { paid: 'Boleto pagado', processing: 'Pago en proceso', review: 'REVISAR PAGO', refunded: 'Reembolsado' };
@@ -111,7 +112,7 @@ $('event').onchange = () => { people = []; $('result').hidden = true; render(); 
 $('logout').onclick = async () => { await api('logout', 'POST', {}); location.href = 'cuenta.html'; };
 
 try {
-  const { user } = await api('me');
+  const { user } = await api('account').catch(() => ({ user: null })); // /account confirma sesión y rol en la base de datos
   if (user?.role !== 'admin') {
     say($('msg'), 'Esta página es solo para administradores.', true);
   } else {
@@ -122,5 +123,7 @@ try {
     if (posts.some((p) => p.id === wanted)) $('event').value = wanted;
     if (!posts.length) say($('msg'), 'Primero crea una publicación.');
     await load();
+    // En vivo: otra puerta registra una entrada o alguien se inscribe → la lista se actualiza sola.
+    connectLive('admin', (e) => { if (['checkin', 'registration'].includes(e.type) && e.post_id === $('event').value) load().catch(() => {}); });
   }
 } catch (error) { fail(error); }

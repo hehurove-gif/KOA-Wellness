@@ -8,6 +8,8 @@ const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 't
 export async function serve(extra = {}) {
   const env = {
     DB: createD1(),
+    SESSION_SECRET: 'prueba-secreto-de-sesion-con-mas-de-32-caracteres',
+    PWNED_CHECK: 'off',
     ASSETS: {
       async fetch(req) {
         let p = new URL(req.url).pathname;
@@ -22,7 +24,10 @@ export async function serve(extra = {}) {
     const chunks = [];
     for await (const c of req) chunks.push(c);
     const r = await worker.fetch(new Request(`http://${req.headers.host}${req.url}`, { method: req.method, headers: req.headers, body: chunks.length ? Buffer.concat(chunks) : undefined }), env);
-    res.writeHead(r.status, Object.fromEntries(r.headers));
+    const headers = Object.fromEntries([...r.headers].filter(([k]) => k !== 'set-cookie'));
+    const cookies = r.headers.getSetCookie();
+    if (cookies.length) headers['set-cookie'] = cookies;
+    res.writeHead(r.status, headers);
     res.end(Buffer.from(await r.arrayBuffer()));
   });
   await new Promise((ok) => server.listen(0, '127.0.0.1', ok));

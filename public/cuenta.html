@@ -29,17 +29,49 @@
       <h2 id="authTitle">Crea tu cuenta</h2>
       <label id="nameField">Nombre<input name="name" autocomplete="name"></label>
       <label>Correo<input name="email" type="email" autocomplete="email" required></label>
-      <label>Contraseña (mínimo 8 caracteres)<input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+      <label>Contraseña (10 a 128 caracteres)<input name="password" id="pw" type="password" autocomplete="new-password" minlength="10" maxlength="128" required></label>
       <div class="actions"><button class="btn" id="authSubmit">Crear cuenta</button>
         <button type="button" class="btn btn-ghost" id="switch">Ya tengo cuenta</button></div>
+      <p><button type="button" class="link" id="forgotLink" hidden>Olvidé mi contraseña</button></p>
+    </form>
+    <form class="panel fields" id="forgot" hidden>
+      <h2>Recuperar contraseña</h2>
+      <label>Correo<input name="email" type="email" autocomplete="email" required></label>
+      <div class="actions"><button class="btn">Enviar enlace</button><button type="button" class="btn btn-ghost" id="forgotBack">Volver</button></div>
     </form>
   </section>
+  <form class="panel fields" id="reset" hidden>
+    <h2>Elige tu nueva contraseña</h2>
+    <label>Nueva contraseña (10 a 128 caracteres)<input name="password" type="password" autocomplete="new-password" minlength="10" maxlength="128" required></label>
+    <div class="actions"><button class="btn">Guardar contraseña</button></div>
+  </form>
   <section id="member" hidden>
     <h2 id="hello"></h2>
     <p><a id="adminLink" href="admin.html" hidden>Ir al panel de administración</a></p>
     <div id="selected"></div>
     <h2>Mis boletos</h2>
     <div id="tickets"></div>
+    <h2>Seguridad de mi cuenta</h2>
+    <div class="panel fields" id="security">
+      <p id="verified"></p>
+      <form id="profile" class="fields"><label>Nombre<input name="name" maxlength="80" required></label><div class="actions"><button class="btn btn-sm">Guardar nombre</button></div></form>
+      <form id="pwForm" class="fields">
+        <label id="curField">Contraseña actual<input name="current" type="password" autocomplete="current-password"></label>
+        <label>Nueva contraseña (10 a 128 caracteres)<input name="password" type="password" autocomplete="new-password" minlength="10" maxlength="128" required></label>
+        <div class="actions"><button class="btn btn-sm">Cambiar contraseña</button></div>
+      </form>
+      <h3>Sesiones activas</h3>
+      <ul id="sessions" class="sessions"></ul>
+      <div class="actions"><button type="button" class="btn btn-sm btn-ghost" id="logoutAll">Cerrar sesión en todos lados</button></div>
+      <details><summary>Eliminar mi cuenta</summary>
+        <form id="delForm" class="fields">
+          <p>Se borran tus datos personales. Tus boletos quedan en el registro del evento de forma anónima. No se puede deshacer.</p>
+          <label>Escribe tu correo para confirmar<input name="confirm" type="email" required></label>
+          <label id="delPw">Tu contraseña<input name="password" type="password" autocomplete="current-password"></label>
+          <div class="actions"><button class="btn btn-sm btn-danger">Eliminar mi cuenta</button></div>
+        </form>
+      </details>
+    </div>
   </section>
 </main>
 <script type="module" src="cuenta.js"></script>

@@ -9,6 +9,13 @@
   // Pasos en README.md. Vacío = el botón de Google no aparece.
   "vars": { "GOOGLE_CLIENT_ID": "", "ADMIN_EMAILS": "" },
 
+  // Seguridad y en vivo. Secretos (NO van aquí): wrangler secret put SESSION_SECRET (≥32 caracteres aleatorios);
+  // opcional RESEND_API_KEY + var MAIL_FROM para verificar correo y recuperar contraseña. Ver README.md.
+  "observability": { "enabled": true },
+  // WebSockets: Durable Object LiveHub (requiere plan Workers de pago). Sin él, el sitio funciona igual, solo sin tiempo real.
+  "durable_objects": { "bindings": [{ "name": "LIVE", "class_name": "LiveHub" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LiveHub"] }],
+
   // Rutas de koa-hub.com/wellness (el Worker y la zona koa-hub.com están en la misma cuenta de Cloudflare).
   // worker.js quita el prefijo /wellness antes de servir los archivos.
   "routes": [

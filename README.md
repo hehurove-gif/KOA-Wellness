@@ -48,3 +48,18 @@ Si la base ya existía, vuelve a correr las migraciones (paso 2).
 
 ### Pendiente
 Recuperar contraseña y verificar correo (requieren un proveedor de correo), cupo máximo por evento y aviso de privacidad.
+
+
+## Seguridad, sesiones (JWT) y tiempo real (WebSockets)
+Detalle y mapa OWASP Top 10:2025 en [`docs/SEGURIDAD_OWASP.md`](docs/SEGURIDAD_OWASP.md).
+
+Pasos manuales antes de desplegar:
+1. Aplica las migraciones nuevas: `npx wrangler d1 migrations apply koa-wellness --remote` (incluye `0004` y `0005`).
+2. **Obligatorio** — llave de sesiones (≥32 caracteres aleatorios, sin ella el sitio no abre sesiones):
+   `openssl rand -base64 48 | npx wrangler secret put SESSION_SECRET`.
+   Rotación: pon la llave vieja en `SESSION_SECRET_PREVIOUS`, la nueva en `SESSION_SECRET`, y retira la vieja a los 15 min.
+3. Opcional — correo (verificar cuenta y recuperar contraseña) con [Resend](https://resend.com): `npx wrangler secret put RESEND_API_KEY` y en `vars` `MAIL_FROM` (`"KOA <no-reply@koa-hub.com>"`) y `SITE_URL` (`https://koa-hub.com/wellness`). Sin esto esas funciones se ocultan.
+4. Tiempo real: el Durable Object `LiveHub` ya está en `wrangler.jsonc` (migración `v1`); requiere plan Workers de pago. Sin él todo sigue funcionando, solo sin actualizaciones en vivo.
+5. Desarrollo local: crea `.dev.vars` (ignorado por git) con `SESSION_SECRET=una-llave-larga-de-32-o-mas-caracteres` y corre `npm run dev`.
+
+Canales en vivo: `public` (agenda se refresca sola cuando se publica/edita) y `admin` (check-in e inscripciones en tiempo real; exige sesión admin y se revalida cada 10 min).

@@ -28,7 +28,7 @@ test('G1 Google crea la cuenta (cliente), inicia sesión y un segundo ingreso no
   const s = env(); const c = s.client();
   const r = await c('google', 'POST', { credential: await idToken() });
   assert.equal(r.status, 200);
-  assert.deepEqual(r.data.user, { email: 'ana@gmail.com', name: 'Ana Pérez', role: 'client' });
+  assert.deepEqual(r.data.user, { email: 'ana@gmail.com', name: 'Ana Pérez', role: 'client', verified: true });
   assert.match(r.set, /HttpOnly; SameSite=Lax/);
   assert.equal((await c('me')).data.user.email, 'ana@gmail.com');
   await c('logout', 'POST', {});
@@ -56,7 +56,7 @@ test('G3 vincula una cuenta de correo existente, invalida su contraseña y sus s
   const r = await s.client()('google', 'POST', { credential: await idToken() });
   assert.equal(r.status, 200);
   assert.equal(users(s).length, 1);
-  assert.equal((await viejo('me')).data.user, null, 'la sesión anterior se cierra');
+  assert.equal((await viejo('account')).status, 401, 'la sesión anterior se cierra (rutas estrictas, al instante)');
   assert.equal((await s.client()('login', 'POST', { email: 'ana@gmail.com', password: 'secreto123' })).status, 401);
 });
 

@@ -1,6 +1,8 @@
 // Compra de boletos (requiere cuenta), mis boletos, inscritos y webhook de Stripe.
 import { json, HttpError, nowIso, readJson } from './http.js';
 import { createSession, expireSession, verifyWebhook } from './stripe.js';
+import { publish } from './live.js';
+import { audit } from './audit.js';
 
 // Hora actual de Ciudad de México (UTC-6 todo el año) con el mismo formato que posts.starts_at.
 const mexicoNow = () => new Date(Date.now() - 6 * 36e5).toISOString().slice(0, 16);
@@ -37,7 +39,7 @@ export async function checkout({ request, env, base, user }) {
     RETURNING id, amount, attempt`)
     .bind(crypto.randomUUID(), user.id, post.id, status, post.price, expiresAt, nowIso(), new Date(Date.now() - 30000).toISOString()).first();
   if (!reg) throw new HttpError(409, 'Tu pago se está preparando. Espera unos segundos.');
-  if (free) return json(200, { registered: true });
+  if (free) { await publish(env, ['admin'], { type: 'registration', post_id: post.id }); return json(200, { registered: true }); }
 
   const page = `${new URL(request.url).origin}${base}/cuenta.html`;
   try {
@@ -68,7 +70,7 @@ export async function attendees({ env, params }) {
 }
 
 // Control de acceso: solo admin. Un boleto entra una sola vez aunque dos puertas lo lean a la vez.
-export async function checkin({ request, env }) {
+export async function checkin({ request, env, user }) {
   const { postId, code } = await readJson(request);
   const id = /^KOAW:([\w-]{1,64})$/.exec(String(code ?? ''))?.[1];
   const reg = id && await env.DB.prepare(`SELECT r.id, r.post_id, r.status, r.checked_in_at, u.name, p.title FROM registrations r
@@ -79,7 +81,12 @@ export async function checkin({ request, env }) {
   if (reg.status !== 'paid') return json(200, { result: 'unpaid', ...who });
   const r = await env.DB.prepare("UPDATE registrations SET checked_in_at = ?2 WHERE id = ?1 AND checked_in_at IS NULL AND status = 'paid'")
     .bind(reg.id, nowIso()).run();
-  if (r.meta.changes) return json(200, { result: 'ok', ...who });
+  if (r.meta.changes) {
+    const n = await env.DB.prepare(`SELECT COUNT(*) AS paid, COUNT(checked_in_at) AS checked FROM registrations WHERE post_id = ?1 AND status = 'paid'`).bind(reg.post_id).first();
+    await audit(env, request, 'checkin', user.id, reg.id);
+    await publish(env, ['admin'], { type: 'checkin', post_id: reg.post_id, name: reg.name, paid: n.paid, checked: n.checked });
+    return json(200, { result: 'ok', ...who });
+  }
   const row = await env.DB.prepare('SELECT checked_in_at FROM registrations WHERE id = ?1').bind(reg.id).first();
   return json(200, { result: 'repeated', checked_in_at: row.checked_in_at, ...who });
 }
@@ -88,7 +95,7 @@ export async function webhook({ request, env }) {
   if (!env.STRIPE_WEBHOOK_SECRET) return json(503, { error: 'Webhook sin configurar.' });
   const raw = await request.text();
   if (raw.length > 262144) return json(413, { error: 'Demasiado grande.' });
-  if (!(await verifyWebhook(raw, request.headers.get('Stripe-Signature'), env.STRIPE_WEBHOOK_SECRET))) return json(400, { error: 'Firma inválida.' });
+  if (!(await verifyWebhook(raw, request.headers.get('Stripe-Signature'), env.STRIPE_WEBHOOK_SECRET))) { await audit(env, request, 'webhook_bad_signature'); return json(400, { error: 'Firma inválida.' }); }
   let event;
   try { event = JSON.parse(raw); } catch { return json(400, { error: 'Cuerpo inválido.' }); }
   const obj = event?.data?.object;
@@ -111,6 +118,8 @@ export async function webhook({ request, env }) {
     await db.prepare(`UPDATE registrations SET status = ?2, amount = ?3, stripe_session_id = ?4, stripe_payment_intent = ?5, updated_at = ?6
       WHERE id = ?1 AND status != 'paid' AND NOT (status = 'refunded' AND stripe_session_id IS ?4)`)
       .bind(regId, status, obj.amount_total, obj.id, obj.payment_intent ?? null, now).run();
+    const reg = await db.prepare('SELECT post_id FROM registrations WHERE id = ?1').bind(regId).first();
+    if (reg) await publish(env, ['admin'], { type: 'registration', post_id: reg.post_id });
   } else if (event.type === 'checkout.session.expired' || event.type === 'checkout.session.async_payment_failed') {
     await db.prepare(`UPDATE registrations SET status = 'failed', updated_at = ?3
       WHERE id = ?1 AND stripe_session_id = ?2 AND status IN ('pending','processing')`).bind(regId, obj.id, now).run();

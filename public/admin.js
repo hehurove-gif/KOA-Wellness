@@ -1,4 +1,5 @@
 import { api, el, say, money, when, card, TYPE, MODALITY } from './common.js';
+import { connectLive } from './live.js';
 import { mountGoogle } from './google.js';
 
 const $ = (id) => document.getElementById(id);
@@ -79,6 +80,13 @@ function render() {
 }
 $('filter').onchange = render;
 
+const AUDIT = { login_ok: 'Inicio de sesión', login_fail: 'Intento fallido', register: 'Cuenta creada', logout: 'Cierre de sesión', access_denied: 'Acceso denegado', csrf_blocked: 'Petición bloqueada (origen)', rate_limited: 'Demasiados intentos', post_create: 'Publicación creada', post_update: 'Publicación editada', post_delete: 'Publicación eliminada', checkin: 'Entrada registrada', password_change: 'Cambio de contraseña', password_reset: 'Contraseña restablecida', account_delete: 'Cuenta eliminada', ws_denied: 'Canal en vivo denegado', webhook_bad_signature: 'Webhook con firma inválida', google_login: 'Acceso con Google', google_link: 'Cuenta vinculada a Google', role_admin_granted: 'Rol admin otorgado' };
+async function loadAudit() {
+  const { events } = await api('admin/audit');
+  const time = (t) => new Date(t).toLocaleString('es-MX', { timeZone: 'America/Mexico_City', dateStyle: 'short', timeStyle: 'medium' });
+  $('audit').replaceChildren(...events.slice(0, 40).map((e) => el('li', { textContent: `${time(e.at)} · ${AUDIT[e.event] || e.event}${e.email ? ` · ${e.email}` : ''}${e.ip ? ` · ${e.ip}` : ''}` })));
+}
+
 async function load() { ({ posts } = await api('admin/posts')); render(); }
 
 $('logout').onclick = async () => { await api('logout', 'POST', {}); location.reload(); };
@@ -87,11 +95,14 @@ function showPanel() {
   $('signin').hidden = true; $('msg').textContent = '';
   $('admin').hidden = $('logout').hidden = false;
   preview();
+  // En vivo: otra persona de administración publica/edita → la lista se actualiza sola (sin tocar el formulario).
+  connectLive('admin', (e) => { if (e.type === 'posts') load().catch(() => {}); if (e.type === 'registration' || e.type === 'checkin') loadAudit().catch(() => {}); });
+  loadAudit().catch(() => {});
   return load().catch(fail);
 }
 
 try {
-  const { user } = await api('me');
+  const { user } = await api('account').catch(() => ({ user: null })); // /account confirma sesión y rol en la base de datos
   if (user?.role === 'admin') await showPanel();
   else {
     $('signin').hidden = false;
