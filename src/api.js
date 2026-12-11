@@ -1,6 +1,7 @@
 // Router de /api/*.
 import { json, HttpError } from './http.js';
 import { register, login, logout, currentUser } from './auth.js';
+import { google, config } from './google.js';
 import * as posts from './posts.js';
 import * as tickets from './tickets.js';
 
@@ -9,6 +10,8 @@ const ROUTES = [
   ['GET', /^\/api\/posts$/, posts.listPublic],
   ['POST', /^\/api\/register$/, register],
   ['POST', /^\/api\/login$/, login],
+  ['POST', /^\/api\/google$/, google],
+  ['GET', /^\/api\/config$/, config],
   ['POST', /^\/api\/logout$/, logout],
   ['GET', /^\/api\/me$/, ({ user }) => json(200, { user: user && { email: user.email, name: user.name, role: user.role } }), 'optional'],
   ['POST', /^\/api\/checkout$/, tickets.checkout, 'user'],

@@ -1,5 +1,6 @@
 import { api, el, card, say, when } from './common.js';
 import { ticketQR } from './qr.js';
+import { mountGoogle } from './google.js';
 
 const $ = (id) => document.getElementById(id);
 const query = new URLSearchParams(location.search);
@@ -83,5 +84,7 @@ $('auth').onsubmit = async (e) => {
   } catch (error) { say($('msg'), error.message, true); }
   $('authSubmit').disabled = false;
 };
+mountGoogle($('googleBtn'), { onDone: () => { say($('msg'), ''); show(); }, onError: (m) => say($('msg'), m, true) })
+  .then((on) => { $('googleBox').hidden = !on; });
 $('logout').onclick = async () => { await api('logout', 'POST', {}); location.reload(); };
 show().catch((error) => say($('msg'), error.message, true));

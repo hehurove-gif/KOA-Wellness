@@ -16,26 +16,70 @@
 <body>
 <header class="nav">
   <a class="brand" href="./"><span class="brand-koa">KOA</span><span class="brand-unit">Wellness</span></a>
-  <div class="actions"><a href="./#agenda">Agenda</a><button class="btn btn-sm btn-ghost" id="logout" hidden>Cerrar sesión</button></div>
+  <div class="actions"><a href="./#agenda">Ver agenda</a><button class="btn btn-sm btn-ghost" id="logout" hidden>Cerrar sesión</button></div>
 </header>
 <main class="page">
   <p class="msg" id="msg" role="status"></p>
+  <section id="signin" class="panel" hidden>
+    <h2>Entra al panel</h2>
+    <p>Solo las cuentas de administración pueden publicar.</p>
+    <div id="googleBtn" class="google-btn" hidden></div>
+    <p><a class="btn btn-ghost btn-sm" href="cuenta.html">Entrar con correo y contraseña</a></p>
+  </section>
   <section id="admin" hidden>
-    <p><a class="btn btn-ghost btn-sm" href="asistencia.html">Asistentes y escaneo QR</a></p>
-    <form class="panel fields" id="form">
-      <h2 id="formTitle">Nueva publicación</h2>
-      <label>Tipo<select name="type"><option value="curso">Curso</option><option value="platica">Plática</option><option value="contenido">Contenido</option></select></label>
-      <label>Título<input name="title" maxlength="120" required></label>
-      <label>Descripción<textarea name="description" rows="4" maxlength="4000"></textarea></label>
-      <label>Fecha y hora (Ciudad de México, opcional)<input name="starts_at" type="datetime-local"></label>
-      <label>Lugar (opcional)<input name="location" maxlength="160"></label>
-      <label>Precio en MXN (0 = gratis)<input name="price" type="number" min="0" step="0.01" value="0" required></label>
-      <label>Imagen (enlace https, opcional)<input name="image_url" type="url" maxlength="500"></label>
-      <label>Acceso privado: link o indicaciones, solo para quien tiene boleto<textarea name="access_info" rows="2" maxlength="1000"></textarea></label>
-      <label class="check"><input name="published" type="checkbox"> Publicado (visible en la página)</label>
-      <div class="actions"><button class="btn">Guardar</button><button type="reset" class="btn btn-ghost">Cancelar</button></div>
-    </form>
-    <h2>Publicaciones</h2>
+    <div class="row">
+      <h1 class="admin-title">Panel de publicaciones</h1>
+      <a class="btn btn-ghost btn-sm" href="asistencia.html">Asistentes y escaneo QR</a>
+    </div>
+    <div class="admin-grid">
+      <form class="panel fields" id="form">
+        <h2 id="formTitle">Nueva publicación</h2>
+        <label>Tipo
+          <select name="type">
+            <option value="platica">Conferencia</option>
+            <option value="curso">Curso o taller</option>
+            <option value="contenido">Contenido</option>
+          </select>
+        </label>
+        <label>Título<input name="title" maxlength="120" required placeholder="Ej. Salud 360: dormir mejor"></label>
+        <label>Ponente o ponentes (opcional)<input name="speaker" maxlength="160" placeholder="Ej. Dra. Lucía Mora"></label>
+        <label>Descripción<textarea name="description" rows="5" maxlength="4000" placeholder="De qué trata y para quién es"></textarea></label>
+        <div class="two">
+          <label>Fecha y hora (Ciudad de México)<input name="starts_at" type="datetime-local"></label>
+          <label>Modalidad
+            <select name="modality">
+              <option value="">Sin especificar</option>
+              <option value="presencial">Presencial</option>
+              <option value="en_linea">En línea</option>
+              <option value="hibrida">Híbrida</option>
+            </select>
+          </label>
+        </div>
+        <label>Lugar (opcional)<input name="location" maxlength="160" placeholder="Dirección o plataforma"></label>
+        <label>Precio en MXN (0 = gratis)<input name="price" type="number" min="0" step="0.01" value="0" required></label>
+        <label>Imagen (enlace https, opcional)<input name="image_url" type="url" maxlength="500" placeholder="https://…"></label>
+        <label>Acceso privado: link o indicaciones, solo para quien tiene boleto<textarea name="access_info" rows="2" maxlength="1000"></textarea></label>
+        <label class="check"><input name="published" type="checkbox"> Publicado (visible en la página)</label>
+        <div class="actions"><button class="btn">Guardar</button><button type="reset" class="btn btn-ghost">Cancelar</button></div>
+      </form>
+      <aside class="preview">
+        <h2>Así se verá en la agenda</h2>
+        <div id="preview"></div>
+        <p class="hint">Los borradores no aparecen en la página hasta que marques "Publicado".</p>
+      </aside>
+    </div>
+    <div class="row list-head">
+      <h2>Publicaciones</h2>
+      <label class="filter">Mostrar
+        <select id="filter">
+          <option value="all">Todas</option>
+          <option value="platica">Conferencias</option>
+          <option value="curso">Cursos y talleres</option>
+          <option value="contenido">Contenido</option>
+          <option value="draft">Borradores</option>
+        </select>
+      </label>
+    </div>
     <div id="list"></div>
   </section>
 </main>

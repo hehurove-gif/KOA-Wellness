@@ -14,7 +14,9 @@ La ruta tiene prioridad sobre el Custom Domain de `koa-home`; no hace falta camb
 ## Panel, cuentas y boletos
 
 Flujo: la persona ve la agenda → crea su cuenta → paga cada evento con Stripe. El boleto solo se confirma con el webhook firmado.
-Admin: `admin.html` (publicaciones: crear, editar, eliminar, ver inscritos).
+Admin: `admin.html` (publicar conferencias, cursos y contenido: crear, editar, duplicar, publicar o pasar a borrador, vista previa, ver inscritos).
+
+**Conferencias:** en el panel el tipo por defecto es *Conferencia* (ponente, modalidad presencial / en línea / híbrida, fecha, lugar, precio, imagen y acceso privado solo para quien tiene boleto). Guardar sin marcar "Publicado" deja un borrador; "Publicar" la muestra en la agenda del sitio.
 
 ### Activar en producción (una sola vez)
 Requiere el plan **Workers Paid**: cifrar contraseñas usa más CPU que los 10 ms por petición del plan gratuito.
@@ -27,6 +29,15 @@ Requiere el plan **Workers Paid**: cifrar contraseñas usa más CPU que los 10 m
 5. Commit y push.
 6. Crea tu cuenta en `cuenta.html` y hazla admin:
    `npx wrangler d1 execute koa-wellness --remote --command "UPDATE users SET role='admin' WHERE email='TU-CORREO'"`
+
+### Cuentas con Google (opcional)
+El botón "Continuar con Google" aparece en Mi cuenta y en el panel solo si el sitio tiene un Client ID. Sin él, todo funciona con correo y contraseña.
+1. Google Cloud Console → *APIs y servicios → Credenciales → Crear credenciales → ID de cliente de OAuth*, tipo **Aplicación web**.
+2. *Orígenes de JavaScript autorizados*: `https://koa-hub.com` (y la URL `workers.dev` si la usas). No hace falta URI de redireccionamiento.
+3. En `wrangler.jsonc` → `vars`: pega el Client ID en `GOOGLE_CLIENT_ID` (es público) y en `ADMIN_EMAILS` los correos que serán administradores, separados por comas. Commit y push.
+4. La persona que entra con un correo de `ADMIN_EMAILS` queda como administradora (correo verificado por Google); ya no hace falta el `UPDATE users SET role='admin'`.
+5. Si ya existía una cuenta con ese correo y contraseña, se vincula con Google, **su contraseña se invalida** y se cierran sus sesiones (así nadie que haya registrado el correo ajeno conserva acceso).
+Aplica la migración nueva (`0004_conferencias_google.sql`) con el paso 2 de arriba.
 
 ### Boletos QR y acceso
 Cada boleto pagado muestra un QR con el logo KOA en "Mi cuenta". En `asistencia.html` (admin) se elige el evento, se ve la lista de nombres, se escanea con la cámara (requiere HTTPS) o se marca a mano, y se descarga en CSV.

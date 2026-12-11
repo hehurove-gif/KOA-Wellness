@@ -5,6 +5,10 @@
   "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
   "workers_dev": true,
 
+  // Acceso con Google: Client ID público (Google Cloud → Credentials → OAuth client, tipo Web) y correos que serán administradores.
+  // Pasos en README.md. Vacío = el botón de Google no aparece.
+  "vars": { "GOOGLE_CLIENT_ID": "", "ADMIN_EMAILS": "" },
+
   // Rutas de koa-hub.com/wellness (el Worker y la zona koa-hub.com están en la misma cuenta de Cloudflare).
   // worker.js quita el prefijo /wellness antes de servir los archivos.
   "routes": [

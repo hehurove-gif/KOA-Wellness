@@ -1,8 +1,10 @@
 // Publicaciones: listado público y CRUD de administración.
 import { json, HttpError, nowIso, readJson } from './http.js';
 
+// 'platica' es el tipo interno de las conferencias (Salud 360): en el sitio se muestra como "Conferencia".
 const TYPES = ['curso', 'platica', 'contenido'];
-const PUBLIC = 'id, type, title, description, starts_at, location, price, image_url';
+const MODALITIES = ['', 'presencial', 'en_linea', 'hibrida'];
+const PUBLIC = 'id, type, title, description, starts_at, location, price, image_url, speaker, modality';
 
 function clean(body) {
   const text = (k, max) => {
@@ -14,8 +16,10 @@ function clean(body) {
     type: text('type', 20), title: text('title', 120), description: text('description', 4000),
     starts_at: text('starts_at', 16) || null, location: text('location', 160), price: Number(body.price ?? 0),
     image_url: text('image_url', 500), access_info: text('access_info', 1000), published: body.published ? 1 : 0,
+    speaker: text('speaker', 160), modality: text('modality', 20),
   };
   if (!TYPES.includes(p.type)) throw new HttpError(422, 'Tipo inválido.');
+  if (!MODALITIES.includes(p.modality)) throw new HttpError(422, 'Modalidad inválida.');
   if (!p.title) throw new HttpError(422, 'Escribe un título.');
   if (p.starts_at && !(/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(p.starts_at) && !Number.isNaN(Date.parse(p.starts_at)))) throw new HttpError(422, 'Fecha inválida.');
   // Centavos. 0 = gratis; Stripe no cobra menos de $10 MXN.
@@ -39,17 +43,17 @@ export async function listAll({ env }) {
 export async function create({ request, env }) {
   const p = clean(await readJson(request));
   const id = crypto.randomUUID();
-  await env.DB.prepare(`INSERT INTO posts (id, type, title, description, starts_at, location, price, image_url, access_info, published, created_at, updated_at)
-    VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?11)`)
-    .bind(id, p.type, p.title, p.description, p.starts_at, p.location, p.price, p.image_url, p.access_info, p.published, nowIso()).run();
+  await env.DB.prepare(`INSERT INTO posts (id, type, title, description, starts_at, location, price, image_url, access_info, published, speaker, modality, created_at, updated_at)
+    VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?13)`)
+    .bind(id, p.type, p.title, p.description, p.starts_at, p.location, p.price, p.image_url, p.access_info, p.published, p.speaker, p.modality, nowIso()).run();
   return json(201, { id });
 }
 
 export async function update({ request, env, params }) {
   const p = clean(await readJson(request));
   const r = await env.DB.prepare(`UPDATE posts SET type=?2, title=?3, description=?4, starts_at=?5, location=?6, price=?7, image_url=?8,
-    access_info=?9, published=?10, updated_at=?11 WHERE id=?1`)
-    .bind(params[0], p.type, p.title, p.description, p.starts_at, p.location, p.price, p.image_url, p.access_info, p.published, nowIso()).run();
+    access_info=?9, published=?10, speaker=?11, modality=?12, updated_at=?13 WHERE id=?1`)
+    .bind(params[0], p.type, p.title, p.description, p.starts_at, p.location, p.price, p.image_url, p.access_info, p.published, p.speaker, p.modality, nowIso()).run();
   if (!r.meta.changes) throw new HttpError(404, 'No existe la publicación.');
   return json(200, { ok: true });
 }

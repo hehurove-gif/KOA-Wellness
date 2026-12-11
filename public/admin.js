@@ -1,67 +1,104 @@
-import { api, el, say, money, when, TYPE } from './common.js';
+import { api, el, say, money, when, card, TYPE, MODALITY } from './common.js';
+import { mountGoogle } from './google.js';
 
 const $ = (id) => document.getElementById(id);
 const form = $('form');
 const field = (name) => form.elements.namedItem(name);
-const FIELDS = ['type', 'title', 'description', 'starts_at', 'location', 'image_url', 'access_info'];
+const FIELDS = ['type', 'title', 'speaker', 'description', 'starts_at', 'modality', 'location', 'image_url', 'access_info'];
 let editing = null;
+let posts = [];
 
 const fail = (error) => say($('msg'), error.message, true);
 
-function edit(p) {
-  editing = p.id;
+// Vista previa con la misma tarjeta que usa la agenda pública.
+function preview() {
+  const draft = Object.fromEntries(FIELDS.map((f) => [f, field(f).value]));
+  draft.price = Math.round(Number(field('price').value) * 100) || 0;
+  if (!draft.title) draft.title = 'Título de la publicación';
+  const node = card(draft);
+  node.querySelector('img')?.addEventListener('error', (e) => e.target.remove());
+  $('preview').replaceChildren(node);
+}
+form.addEventListener('input', preview);
+
+function fill(p) {
   FIELDS.forEach((f) => { field(f).value = p[f] ?? ''; });
   field('price').value = p.price / 100;
   field('published').checked = !!p.published;
-  $('formTitle').textContent = 'Editar publicación';
-  form.scrollIntoView();
+  preview();
+  form.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
-form.onreset = () => { editing = null; $('formTitle').textContent = 'Nueva publicación'; };
+const edit = (p) => { editing = p.id; fill(p); $('formTitle').textContent = 'Editar publicación'; };
+const duplicate = (p) => {
+  editing = null; fill({ ...p, title: `${p.title} (copia)` }); field('published').checked = false;
+  $('formTitle').textContent = 'Nueva publicación (copia)';
+};
+form.onreset = () => { editing = null; $('formTitle').textContent = 'Nueva publicación'; setTimeout(preview); };
+
+const body = (p, published) => ({ ...Object.fromEntries(FIELDS.map((f) => [f, p[f] ?? ''])), price: p.price, published });
 
 form.onsubmit = async (e) => {
   e.preventDefault();
-  const body = Object.fromEntries(FIELDS.map((f) => [f, field(f).value]));
-  body.price = Math.round(Number(field('price').value) * 100);
-  body.published = field('published').checked;
+  const data = Object.fromEntries(FIELDS.map((f) => [f, field(f).value]));
+  data.price = Math.round(Number(field('price').value) * 100);
+  data.published = field('published').checked;
   try {
-    await api(editing ? `admin/posts/${editing}` : 'admin/posts', editing ? 'PUT' : 'POST', body);
-    form.reset(); say($('msg'), 'Guardado.');
+    await api(editing ? `admin/posts/${editing}` : 'admin/posts', editing ? 'PUT' : 'POST', data);
+    form.reset(); say($('msg'), data.published ? 'Guardado y publicado.' : 'Guardado como borrador.');
     await load();
   } catch (error) { fail(error); }
   $('msg').scrollIntoView({ block: 'nearest' });
 };
 
 function row(p) {
-  const del = el('button', { type: 'button', className: 'btn btn-sm btn-ghost', textContent: 'Eliminar' });
-  del.onclick = async () => {
+  const act = (text, cls, fn) => el('button', { type: 'button', className: `btn btn-sm ${cls}`.trim(), textContent: text, onclick: fn });
+  const toggle = act(p.published ? 'Pasar a borrador' : 'Publicar', p.published ? 'btn-ghost' : '', async () => {
+    try { await api(`admin/posts/${p.id}`, 'PUT', body(p, !p.published)); say($('msg'), p.published ? 'Ahora es un borrador.' : 'Publicado.'); await load(); } catch (error) { fail(error); }
+  });
+  const del = act('Eliminar', 'btn-ghost', async () => {
     if (!confirm(`¿Eliminar "${p.title}"?`)) return;
     try { await api(`admin/posts/${p.id}`, 'DELETE'); form.reset(); say($('msg'), 'Eliminado.'); await load(); } catch (error) { fail(error); }
-  };
-  const ed = el('button', { type: 'button', className: 'btn btn-sm', textContent: 'Editar' });
-  ed.onclick = () => edit(p);
-  const who = el('a', { className: 'btn btn-sm btn-ghost', textContent: 'Inscritos', href: `asistencia.html?evento=${p.id}` });
-  const actions = el('div', { className: 'actions' }, ed, who, del);
+  });
+  const meta = [TYPE[p.type], MODALITY[p.modality], money(p.price), when(p.starts_at)].filter(Boolean).join(' · ');
   return el('article', { className: 'panel' },
     el('div', { className: 'row' },
-      el('div', {}, el('h3', { textContent: p.title }),
-        el('p', { textContent: [TYPE[p.type], p.published ? 'Publicado' : 'Borrador', money(p.price), when(p.starts_at)].filter(Boolean).join(' · ') })),
-      actions));
+      el('div', {},
+        el('span', { className: `chip ${p.published ? 'on' : ''}`, textContent: p.published ? 'Publicado' : 'Borrador' }),
+        el('h3', { textContent: p.title }),
+        p.speaker && el('p', { className: 'speaker', textContent: `Con ${p.speaker}` }),
+        el('p', { textContent: meta })),
+      el('div', { className: 'actions' },
+        act('Editar', '', () => edit(p)), toggle, act('Duplicar', 'btn-ghost', () => duplicate(p)),
+        el('a', { className: 'btn btn-sm btn-ghost', textContent: 'Inscritos', href: `asistencia.html?evento=${p.id}` }), del)));
 }
 
-async function load() {
-  const { posts } = await api('admin/posts');
-  $('list').replaceChildren(...(posts.length ? posts.map(row) : [el('p', { textContent: 'Aún no hay publicaciones.' })]));
+function render() {
+  const f = $('filter').value;
+  const shown = posts.filter((p) => f === 'all' || (f === 'draft' ? !p.published : p.type === f));
+  $('list').replaceChildren(...(shown.length ? shown.map(row) : [el('p', { textContent: posts.length ? 'No hay publicaciones con ese filtro.' : 'Aún no hay publicaciones.' })]));
 }
+$('filter').onchange = render;
 
-$('logout').onclick = async () => { await api('logout', 'POST', {}); location.href = 'cuenta.html'; };
+async function load() { ({ posts } = await api('admin/posts')); render(); }
+
+$('logout').onclick = async () => { await api('logout', 'POST', {}); location.reload(); };
+
+function showPanel() {
+  $('signin').hidden = true; $('msg').textContent = '';
+  $('admin').hidden = $('logout').hidden = false;
+  preview();
+  return load().catch(fail);
+}
 
 try {
   const { user } = await api('me');
-  if (user?.role !== 'admin') {
-    say($('msg'), 'Este panel es solo para administradores. Inicia sesión en "Mi cuenta".', true);
-    $('msg').after(el('a', { href: 'cuenta.html', textContent: 'Ir a Mi cuenta' }));
-  } else {
-    $('admin').hidden = $('logout').hidden = false;
-    await load();
+  if (user?.role === 'admin') await showPanel();
+  else {
+    $('signin').hidden = false;
+    say($('msg'), user ? 'Esta cuenta no tiene permiso de administración.' : 'Inicia sesión con una cuenta de administración.', true);
+    mountGoogle($('googleBtn'), {
+      onDone: (u) => (u.role === 'admin' ? showPanel() : say($('msg'), 'Esta cuenta no tiene permiso de administración.', true)),
+      onError: (m) => say($('msg'), m, true),
+    });
   }
 } catch (error) { fail(error); }

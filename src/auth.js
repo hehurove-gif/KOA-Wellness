@@ -21,7 +21,7 @@ async function checkPassword(password, stored) {
 }
 
 // Límite de intentos por clave (de KOA-XHOCK).
-async function limit(db, key, max, seconds = 600) {
+export async function limit(db, key, max, seconds = 600) {
   const start = Math.floor(Date.now() / 1000 / seconds) * seconds;
   const row = await db.prepare(`INSERT INTO rate_limits (key, window_start, count) VALUES (?1, ?2, 1)
     ON CONFLICT(key) DO UPDATE SET count = CASE WHEN window_start = excluded.window_start THEN count + 1 ELSE 1 END,
@@ -43,7 +43,7 @@ export async function currentUser(request, env) {
     WHERE s.token_hash = ?1 AND s.expires_at > ?2`).bind(await sha256Hex(t), Date.now()).first();
 }
 
-async function startSession(request, env, base, user, status) {
+export async function startSession(request, env, base, user, status) {
   const t = randomHex(32);
   await env.DB.prepare('DELETE FROM sessions WHERE expires_at < ?1').bind(Date.now()).run();
   await env.DB.prepare('INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?1, ?2, ?3)')
@@ -52,7 +52,7 @@ async function startSession(request, env, base, user, status) {
     { 'Set-Cookie': cookie(request, base, t, DAYS * 86400) });
 }
 
-const ip = (request) => request.headers.get('CF-Connecting-IP') || 'unknown';
+export const ip = (request) => request.headers.get('CF-Connecting-IP') || 'unknown';
 
 export async function register({ request, env, base }) {
   const body = await readJson(request);
@@ -78,7 +78,8 @@ export async function login({ request, env, base }) {
   await limit(env.DB, `login:${email}`, 10);
   const user = await env.DB.prepare('SELECT * FROM users WHERE email = ?1').bind(email).first();
   // Se deriva siempre, exista o no el correo, para no revelarlo por el tiempo de respuesta.
-  const ok = await checkPassword(password, user?.password_hash ?? `${'00'.repeat(16)}:x`);
+  const stored = user?.password_hash?.includes(':') ? user.password_hash : `${'00'.repeat(16)}:x`; // cuentas de Google no tienen contraseña
+  const ok = await checkPassword(password, stored);
   if (!user || !ok) throw new HttpError(401, 'Correo o contraseña incorrectos.');
   return startSession(request, env, base, user, 200);
 }

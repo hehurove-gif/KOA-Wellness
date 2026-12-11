@@ -17,14 +17,17 @@ export function el(tag, props = {}, ...children) {
 }
 export const money = (cents) => (cents ? new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(cents / 100) : 'Gratis');
 export const when = (s) => (s ? new Intl.DateTimeFormat('es-MX', { dateStyle: 'long', timeStyle: 'short', timeZone: 'UTC' }).format(new Date(`${s}:00Z`)) : '');
-export const TYPE = { curso: 'Curso', platica: 'Plática', contenido: 'Contenido' };
+// 'platica' es el tipo interno de las conferencias.
+export const TYPE = { curso: 'Curso', platica: 'Conferencia', contenido: 'Contenido' };
+export const MODALITY = { presencial: 'Presencial', en_linea: 'En línea', hibrida: 'Híbrida' };
 export function say(node, text, isError = false) { node.textContent = text; node.classList.toggle('error', isError); }
 export function card(p, ...extra) {
   return el('article', { className: 'card post' },
     p.image_url && el('img', { src: p.image_url, alt: '', loading: 'lazy' }),
     el('p', { className: 'eyebrow', textContent: TYPE[p.type] }),
     el('h3', { textContent: p.title }),
-    (p.starts_at || p.location) && el('p', { textContent: [when(p.starts_at), p.location].filter(Boolean).join(' · ') }),
+    p.speaker && el('p', { className: 'speaker', textContent: `Con ${p.speaker}` }),
+    (p.starts_at || p.location || p.modality) && el('p', { textContent: [when(p.starts_at), MODALITY[p.modality], p.location].filter(Boolean).join(' · ') }),
     el('p', { className: 'desc', textContent: p.description }),
     el('p', { className: 'price', textContent: money(p.price) }),
     ...extra);

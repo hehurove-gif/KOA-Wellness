@@ -282,3 +282,28 @@ html.koa-scroll-on .card[data-koa-reveal].koa-in{transition:opacity .6s var(--ea
   .menu a:not(.btn)::after{transition:none}
 }
 .grid+p.center,.xp-list+p.center{margin-top:32px}
+
+/* ===== Panel de conferencias y acceso con Google ===== */
+.admin-title{font-size:1.8rem;margin:0}
+.admin-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start;margin:20px 0 32px}
+.admin-grid .preview{position:sticky;top:96px}
+.preview h2{font-size:1.1rem;margin:0 0 12px}
+.hint{font-size:.85rem;color:var(--sage-700)}
+.fields .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.list-head{margin-top:8px}
+.filter{display:flex;gap:8px;align-items:center;font-weight:600;font-size:.9rem}
+.filter select{padding:8px 12px;border:2px solid var(--sage-200);border-radius:999px;font:inherit;background:#fff}
+.chip{display:inline-block;margin-bottom:6px;padding:2px 10px;border-radius:999px;font:700 .7rem var(--font-body);letter-spacing:.1em;text-transform:uppercase;background:#eee;color:#555}
+.chip.on{background:var(--sage-100);color:var(--sage-700)}
+.speaker{font-weight:600;color:var(--sage-700);margin:.2em 0}
+.google-box{text-align:center}
+.google-btn{display:flex;justify-content:center;min-height:44px}
+.google-btn[hidden]{display:none}
+.or{display:flex;align-items:center;gap:12px;margin:18px 0 0;color:#6a7a6a;font-size:.85rem}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--sage-200)}
+@media (max-width:860px){
+  .admin-grid{grid-template-columns:1fr}
+  .admin-grid .preview{position:static;order:-1}
+  .fields .two{grid-template-columns:1fr}
+}
+.page:has(.admin-grid){max-width:1100px}
