@@ -7,7 +7,7 @@ const t = (name, ok) => { console.log((ok ? 'PASS ' : 'FAIL ') + name); if (!ok)
 const DIMS = [['Mente', 'Tu atención también se entrena, como un músculo.'], ['Emociones', 'Siéntelo todo, sin quedarte a vivir ahí.'], ['Cuerpo y movimiento', 'Muévete por gusto y duerme como se debe.'], ['Nutrición', 'Comida que te da energía, no culpa.'], ['Salud médica', 'Prevención, chequeos y decisiones informadas.'], ['Entorno', 'Tu casa, tu trabajo y tu ciudad también te habitan.'], ['Relaciones', 'La gente correcta también es medicina.'], ['Momento de vida', 'Cambios, pausas y nuevos comienzos.'], ['Propósito', 'Saber para qué te levantas.'], ['Finanzas', 'Tranquilidad para enfrentar cambios e imprevistos.']];
 
 (async () => {
-  const b = await chromium.launch();
+  const b = await require('./preconsent.cjs').launch(chromium);
   const p = await b.newPage({ viewport: { width: 1280, height: 800 } });
   const errors = []; p.on('pageerror', e => errors.push(e.message));
   await p.goto(url);

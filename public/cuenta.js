@@ -51,6 +51,8 @@ function setMode(login) {
   $('authSubmit').textContent = login ? 'Entrar' : 'Crear cuenta';
   $('switch').textContent = login ? 'Quiero crear una cuenta' : 'Ya tengo cuenta';
   $('nameField').hidden = login;
+  $('acceptField').hidden = login;
+  $('acceptField').querySelector('input').required = !login;
   $('forgotLink').hidden = !(login && cfg.mail);
 }
 $('switch').onclick = () => { setMode(!isLogin); say($('msg'), ''); };
@@ -83,7 +85,9 @@ $('auth').onsubmit = async (e) => {
   e.preventDefault();
   $('authSubmit').disabled = true;
   try {
-    await api(isLogin ? 'login' : 'register', 'POST', Object.fromEntries(new FormData(e.target)));
+    const data = Object.fromEntries(new FormData(e.target));
+    data.accept = !!data.accept; // casilla de Términos y Aviso: el servidor guarda fecha y versión aceptadas
+    await api(isLogin ? 'login' : 'register', 'POST', data);
     e.target.reset(); say($('msg'), '');
     await show();
   } catch (error) { say($('msg'), error.message, true); }

@@ -357,6 +357,7 @@
 <footer class="koa-footer" data-koa-footer data-current="wellness">
   <div class="koa-footer__inner">
     <p><a href="https://koa-hub.com/">KOA HUB</a> · <a href="https://koa-hub.com/esports/">KOA eSPORTS</a> · <a href="https://koa-hub.com/Xhock/">KOA XHOCK</a> · <a href="https://koa-hub.com/wellness/">KOA WELLNESS</a></p>
+    <nav data-koa-legal><a href="privacidad.html">Aviso de privacidad</a> <a href="terminos.html">Términos y condiciones</a> <a href="cookies.html">Cookies</a> <button type="button" data-consent-open>Preferencias de cookies</button></nav>
   </div>
 </footer>
 <p class="sr-only" id="liveNote" role="status" aria-live="polite"></p>
@@ -364,6 +365,7 @@
 <script src="koa-shared/koa-scroll.js" defer></script>
 <script src="app.js"></script>
 <script type="module" src="agenda.js"></script>
-<script src="/js/analytics.js" defer></script>
+<!-- La analítica (/js/analytics.js) la carga consent.js solo si la persona acepta cookies de analítica. -->
+<script src="consent.js"></script>
 </body>
 </html>

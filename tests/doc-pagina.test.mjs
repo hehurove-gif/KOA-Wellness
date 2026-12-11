@@ -11,7 +11,7 @@ const ready = (p) => p.waitForFunction(() => !window.koaSkeleton.isActive(), nul
 const txt = (p, sel) => p.$eval(sel, (e) => e.textContent.replace(/\s+/g, ' ').trim());
 
 const s = await serve();
-const b = await chromium.launch();
+const b = await (await import('./preconsent.cjs')).default.launch(chromium);
 const p = await b.newPage({ viewport: { width: 1280, height: 900 } });
 const errors = []; p.on('pageerror', (e) => errors.push(e.message));
 

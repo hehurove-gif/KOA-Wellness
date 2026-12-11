@@ -8,7 +8,7 @@ let fails = 0;
 const t = (name, ok) => { console.log((ok ? 'PASS ' : 'FAIL ') + name); if (!ok) fails++; };
 const s = await serve({ GOOGLE_CLIENT_ID: CID, ADMIN_EMAILS: 'jefe@koa.mx' });
 const off = await serve();
-const b = await chromium.launch();
+const b = await (await import('./preconsent.cjs')).default.launch(chromium);
 const errors = [];
 const newPage = async (w = 1280, h = 900) => {
   const ctx = await b.newContext({ viewport: { width: w, height: h } });

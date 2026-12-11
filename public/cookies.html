@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#4e7a4a">
+<title>Política de cookies — KOA Wellness</title>
+<meta name="description" content="Qué cookies usa KOA Wellness y cómo configurarlas.">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="koa-shared/koa-footer.css">
+</head>
+<body>
+<header class="nav">
+  <a class="brand" href="./"><span class="brand-koa">KOA</span><span class="brand-unit">Wellness</span></a>
+  <div class="actions"><a href="./#agenda">Agenda</a><a href="cuenta.html">Mi cuenta</a></div>
+</header>
+<main class="page legal">
+<h1>Política de cookies</h1>
+<p class="meta">Versión <span data-legal="version">2026-12-11</span> · Última actualización: <span data-legal="fecha">11 de diciembre de 2026</span></p>
+
+<p>Una cookie es un pequeño archivo (o dato guardado en tu navegador) que permite recordar información. Aquí explicamos cuáles usamos y cómo controlarlas. <button type="button" class="btn btn-sm" data-consent-open>Cambiar mis preferencias</button></p>
+
+<h2>Necesarias (siempre activas)</h2>
+<p>No requieren consentimiento porque sin ellas el servicio no funciona.</p>
+<table>
+<thead><tr><th>Nombre</th><th>Para qué sirve</th><th>Duración</th></tr></thead>
+<tbody>
+<tr><td><code>koaw_session</code></td><td>Mantiene tu sesión iniciada (identificador aleatorio; en nuestra base solo se guarda su huella).</td><td>14 días</td></tr>
+<tr><td><code>koaw_at</code></td><td>Credencial de acceso corta (JWT) para verificar tu sesión de forma rápida y segura.</td><td>15 minutos</td></tr>
+<tr><td><code>koaw_consent</code> (almacenamiento local)</td><td>Recuerda tu elección de cookies.</td><td>12 meses</td></tr>
+</tbody></table>
+<p>Ambas cookies de sesión son <code>HttpOnly</code> (los scripts de la página no pueden leerlas), <code>SameSite=Lax</code> y <code>Secure</code> en HTTPS.</p>
+
+<h2>Analítica (opcional, desactivada hasta que aceptes)</h2>
+<p>Script de analítica del ecosistema KOA (<code>/js/analytics.js</code>) para conocer qué secciones se visitan y mejorar el sitio. Solo se carga si aceptas esta categoría. Si la desactivas después, la página se recarga sin él.</p>
+
+<h2>Servicios de terceros (opcional)</h2>
+<table>
+<thead><tr><th>Servicio</th><th>Cuándo</th><th>Más información</th></tr></thead>
+<tbody>
+<tr><td>Google (acceso con Google)</td><td>Solo si aceptas esta categoría o usas «Continuar con Google». Google puede guardar sus propias cookies.</td><td><a href="https://policies.google.com/technologies/cookies" rel="noopener noreferrer">Cookies de Google</a></td></tr>
+<tr><td>Stripe (pagos)</td><td>Al pagar, en la página segura de Stripe (fuera de este sitio).</td><td><a href="https://stripe.com/cookies-policy/legal" rel="noopener noreferrer">Cookies de Stripe</a></td></tr>
+</tbody></table>
+
+<h2>Tipografías de Google Fonts</h2>
+<p>Para mostrar las letras del sitio cargamos tipografías desde Google Fonts. No usan cookies, pero tu navegador envía tu dirección IP a Google para descargarlas.</p>
+
+<h2>Cómo controlar las cookies</h2>
+<ul>
+<li>Cambia tu elección cuando quieras con «Preferencias de cookies» al pie de cualquier página.</li>
+<li>También puedes borrar o bloquear cookies desde la configuración de tu navegador; si bloqueas las necesarias, no podrás iniciar sesión.</li>
+</ul>
+<p>Más sobre tus datos en el <a href="privacidad.html">Aviso de privacidad</a>.</p>
+</main>
+<footer class="koa-footer" data-koa-footer data-current="wellness">
+  <div class="koa-footer__inner">
+    <p><a href="https://koa-hub.com/">KOA HUB</a> · <a href="https://koa-hub.com/esports/">KOA eSPORTS</a> · <a href="https://koa-hub.com/Xhock/">KOA XHOCK</a> · <a href="https://koa-hub.com/wellness/">KOA WELLNESS</a></p>
+    <nav data-koa-legal><a href="privacidad.html">Aviso de privacidad</a> <a href="terminos.html">Términos y condiciones</a> <a href="cookies.html">Cookies</a> <button type="button" data-consent-open>Preferencias de cookies</button></nav>
+  </div>
+</footer>
+<script src="koa-shared/koa-footer.js" defer></script>
+<script src="consent.js"></script>
+<script type="module" src="legal.js"></script>
+</body>
+</html>

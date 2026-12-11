@@ -6,13 +6,13 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 let fails = 0;
 const t = (name, ok) => { console.log((ok ? 'PASS ' : 'FAIL ') + name); if (!ok) fails++; };
 const s = await serve();
-const b = await chromium.launch();
+const b = await (await import('./preconsent.cjs')).default.launch(chromium);
 const p = await b.newPage({ viewport: { width: 1280, height: 900 } });
 const errors = []; p.on('pageerror', (e) => errors.push(e.message)); p.on('dialog', (d) => d.accept());
 
 await p.goto(`${s.url}cuenta.html`);
 await p.fill('[name=name]', 'Admin'); await p.fill('[name=email]', 'admin@koa.mx'); await p.fill('[name=password]', 'secreto123');
-await p.click('#authSubmit'); await p.waitForSelector('#hello:visible');
+await p.check('[name=accept]'); await p.click('#authSubmit'); await p.waitForSelector('#hello:visible');
 t('N1 crear cuenta deja la sesión iniciada', (await p.textContent('#hello')).includes('Admin'));
 await p.goto(`${s.url}admin.html`); await p.waitForSelector('#msg.error');
 t('N2 un cliente no ve el panel', !(await p.isVisible('#form')));

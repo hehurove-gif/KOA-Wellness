@@ -15,11 +15,11 @@ globalThis.fetch = async (url, init) => {
 };
 const s = await serve({ STRIPE_SECRET_KEY: 'sk_test', STRIPE_WEBHOOK_SECRET: 'whsec' });
 s.env.DB.raw.prepare(`INSERT INTO posts (id,type,title,price,access_info,published,created_at,updated_at) VALUES ('e1','platica','Plática de sueño',25000,'zoom-123',1,'x','x')`).run();
-const b = await chromium.launch();
+const b = await (await import('./preconsent.cjs')).default.launch(chromium);
 const p = await b.newPage({ viewport: { width: 375, height: 800 } });
 const errors = []; p.on('pageerror', (e) => errors.push(e.message));
 await p.goto(s.url); await p.click('#posts .btn');
-await p.fill('[name=name]', 'Lu'); await p.fill('[name=email]', 'lu@x.com'); await p.fill('[name=password]', 'secreto123'); await p.click('#authSubmit');
+await p.fill('[name=name]', 'Lu'); await p.fill('[name=email]', 'lu@x.com'); await p.fill('[name=password]', 'secreto123'); await p.check('[name=accept]'); await p.click('#authSubmit');
 await p.waitForSelector('button:has-text("Pagar boleto")');
 t('Q1 tras crear la cuenta aparece "Pagar boleto"', true);
 await p.click('button:has-text("Pagar boleto")'); await p.waitForURL(/pago=ok/);

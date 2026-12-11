@@ -1,6 +1,7 @@
 // Acceso con Google (Google Identity Services). El navegador entrega un ID token (JWT RS256);
 // aquí se verifica la firma con las llaves públicas de Google y se crea o vincula la cuenta.
 // Se usa WebCrypto en lugar de una dependencia: son ~40 líneas y el Worker no necesita empaquetar nada.
+import { TERMS_VERSION, accepted } from './legal.js';
 import { json, HttpError, nowIso, readJson } from './http.js';
 import { startSession, limit, ip } from './auth.js';
 import { audit } from './audit.js';
@@ -63,9 +64,10 @@ export async function google({ request, env, base }) {
       await audit(env, request, 'google_link', user.id);
       await env.DB.prepare('DELETE FROM sessions WHERE user_id = ?1').bind(user.id).run();
     } else {
+      if (!accepted(body)) throw new HttpError(422, 'Para crear tu cuenta acepta los Términos y condiciones y el Aviso de privacidad.');
       user = { id: crypto.randomUUID(), email, name, role: 'client' };
-      await env.DB.prepare(`INSERT INTO users (id, email, name, password_hash, role, created_at, google_sub, email_verified) VALUES (?1, ?2, ?3, ?4, 'client', ?5, ?6, 1)`)
-        .bind(user.id, email, name, NO_PASSWORD, nowIso(), claims.sub).run();
+      await env.DB.prepare(`INSERT INTO users (id, email, name, password_hash, role, created_at, google_sub, email_verified, terms_accepted_at, terms_version) VALUES (?1, ?2, ?3, ?4, 'client', ?5, ?6, 1, ?5, ?7)`)
+        .bind(user.id, email, name, NO_PASSWORD, nowIso(), claims.sub, TERMS_VERSION).run();
     }
   }
   // El rol de administrador solo sale de ADMIN_EMAILS (correo verificado por Google), nunca del navegador.

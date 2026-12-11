@@ -7,7 +7,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 let fails = 0;
 const t = (name, ok) => { console.log((ok ? 'PASS ' : 'FAIL ') + name); if (!ok) fails++; };
 const s = await serve();
-const b = await chromium.launch();
+const b = await (await import('./preconsent.cjs')).default.launch(chromium);
 const p = await b.newPage({ viewport: { width: 1280, height: 900 } });
 const errors = [];
 p.on('pageerror', (e) => errors.push(e.message));
@@ -16,7 +16,7 @@ p.on('dialog', (d) => d.accept());
 
 await p.goto(`${s.url}cuenta.html`);
 await p.fill('[name=name]', 'Ana Prueba'); await p.fill('[name=email]', 'ana@x.com'); await p.fill('[name=password]', 'corta');
-await p.click('#authSubmit');
+await p.check('[name=accept]'); await p.click('#authSubmit');
 t('Q1 el formulario exige 10+ caracteres (validación nativa)', !(await p.isVisible('#hello')));
 await p.fill('[name=password]', 'password123');
 await p.click('#authSubmit'); await p.waitForSelector('#msg.error');

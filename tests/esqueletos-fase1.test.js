@@ -10,7 +10,7 @@ const blockFonts = () => Object.defineProperty(document, 'fonts', { value: { rea
 const rects = () => [...document.querySelectorAll('main *, footer *')].filter(e => !e.classList.contains('blob') && !e.closest('.marquee')).map(e => { const r = e.getBoundingClientRect(); const mv = !e.closest('.reveal, .hero-inner, [data-koa-reveal]'); /* .reveal, la entrada del hero y data-koa-reveal animan solo translate/opacity por diseño (no mueven el layout): se compara su tamaño */ return [mv ? Math.round(r.x) : 0, mv ? Math.round(r.y + scrollY) : 0, Math.round(r.width), Math.round(r.height)]; });
 
 (async () => {
-  const b = await chromium.launch();
+  const b = await require('./preconsent.cjs').launch(chromium);
 
   // --- Con esqueleto activo
   const p = await b.newPage({ viewport: { width: 1280, height: 800 } });

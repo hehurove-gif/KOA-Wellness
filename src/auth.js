@@ -3,6 +3,7 @@
 // - Sesión larga y REVOCABLE: token aleatorio opaco en cookie HttpOnly; en D1 solo se guarda su hash.
 // - Acceso de vida corta: JWT HS256 de 15 min en otra cookie HttpOnly. Las rutas de solo lectura lo aceptan sin tocar la base;
 //   las que cambian datos, el panel de admin y la sensibles consultan la sesión en D1 (revocación inmediata).
+import { TERMS_VERSION, accepted } from './legal.js';
 import { json, HttpError, nowIso, hex, sha256Hex, timingSafeEqual, readJson } from './http.js';
 import { signJwt, verifyJwt, secretsOf } from './jwt.js';
 import { checkPolicy } from './password.js';
@@ -101,11 +102,12 @@ export async function register({ request, env, base, ctx }) {
   const password = String(body.password ?? '');
   if (name.length < 2 || name.length > 80) throw new HttpError(422, 'Escribe tu nombre.');
   if (email.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new HttpError(422, 'Escribe un correo válido.');
+  if (!accepted(body)) throw new HttpError(422, 'Para crear tu cuenta acepta los Términos y condiciones y el Aviso de privacidad.');
   await limit(env.DB, `reg:${ip(request)}`, 10);
   await checkPolicy(password, { email, name }, env);
   const user = { id: crypto.randomUUID(), email, name, role: 'client', verified: false }; // el rol nunca viene del navegador
-  const r = await env.DB.prepare(`INSERT OR IGNORE INTO users (id, email, name, password_hash, role, created_at) VALUES (?1, ?2, ?3, ?4, 'client', ?5)`)
-    .bind(user.id, email, name, await hashPassword(password), nowIso()).run();
+  const r = await env.DB.prepare(`INSERT OR IGNORE INTO users (id, email, name, password_hash, role, created_at, terms_accepted_at, terms_version) VALUES (?1, ?2, ?3, ?4, 'client', ?5, ?5, ?6)`)
+    .bind(user.id, email, name, await hashPassword(password), nowIso(), TERMS_VERSION).run();
   if (!r.meta.changes) throw new HttpError(409, 'Ya existe una cuenta con ese correo.');
   await audit(env, request, 'register', user.id);
   if (mailEnabled(env)) { const p = sendVerification({ request, env, base }, user); ctx?.waitUntil ? ctx.waitUntil(p) : await p; }

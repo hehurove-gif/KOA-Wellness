@@ -9,6 +9,8 @@ export function setup(extra = {}) {
   const client = () => {
     const jar = new Map();
     const call = async (path, method = 'GET', body, headers = {}) => {
+      // register/google exigen aceptar Términos y Aviso: las pruebas lo aceptan salvo que digan lo contrario (accept explícito).
+      if (method === 'POST' && (path === 'register' || path === 'google') && body && typeof body === 'object' && !('accept' in body)) body = { ...body, accept: true };
       const cookie = [...jar].map(([k, v]) => `${k}=${v}`).join('; ');
       const res = await worker.fetch(new Request(`${ORIGIN}/wellness/api/${path}`, {
         method, body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body),

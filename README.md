@@ -63,3 +63,7 @@ Pasos manuales antes de desplegar:
 5. Desarrollo local: crea `.dev.vars` (ignorado por git) con `SESSION_SECRET=una-llave-larga-de-32-o-mas-caracteres` y corre `npm run dev`.
 
 Canales en vivo: `public` (agenda se refresca sola cuando se publica/edita) y `admin` (check-in e inscripciones en tiempo real; exige sesión admin y se revalida cada 10 min).
+
+
+## Legal y cookies
+Páginas: `privacidad.html`, `terminos.html`, `cookies.html`; banner configurable en `consent.js` (analítica y Google solo con consentimiento). **Completa `public/legal.js`** (razón social, domicilio, correo de privacidad, jurisdicción) y haz revisar los textos con un abogado antes de publicar. Guías de puesta en marcha por tema: [`docs/guias/`](docs/guias/README.md). Aplica también la migración `0006_legal.sql`.

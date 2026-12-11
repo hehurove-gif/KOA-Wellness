@@ -20,9 +20,9 @@ try {
   for (let i = 0; i < 120 && !/Ready on/.test(log); i++) await new Promise((r) => setTimeout(r, 500));
   if (!/Ready on/.test(log)) throw new Error('wrangler no arrancó:\n' + log.slice(-800));
 
-  const b = await chromium.launch();
+  const b = await (await import('./preconsent.cjs')).default.launch(chromium);
   const mk = async () => { const c = await b.newContext(); const p = await c.newPage(); p.errors = []; p.on('pageerror', (e) => p.errors.push(e.message)); p.on('console', (m) => { if (/Content Security Policy|Refused to/.test(m.text()) && !/analytics\.js/.test(m.text())) p.errors.push(m.text()); }); return p; };
-  const post = (p, path, body, origin = URLB.slice(0, -1)) => p.evaluate(async ([path, body]) => { const r = await fetch(`api/${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); return { status: r.status, data: await r.json().catch(() => null) }; }, [path, body]);
+  const post = (p, path, body, origin = URLB.slice(0, -1)) => p.evaluate(async ([path, body]) => { const r = await fetch(`api/${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(path === 'register' ? { ...body, accept: true } : body) }); return { status: r.status, data: await r.json().catch(() => null) }; }, [path, body]);
 
   // Admin (primer correo en ADMIN_EMAILS que se registra con contraseña no es admin: se promueve por D1 local)
   const admin = await mk(); await admin.goto(`${URLB}cuenta.html`);

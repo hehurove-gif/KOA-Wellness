@@ -6,7 +6,7 @@ let fails = 0;
 const t = (name, ok) => { console.log((ok ? 'PASS ' : 'FAIL ') + name); if (!ok) fails++; };
 
 (async () => {
-  const b = await chromium.launch();
+  const b = await require('./preconsent.cjs').launch(chromium);
   const p = await b.newPage({ viewport: { width: 1280, height: 800 } });
   const errors = []; p.on('pageerror', e => errors.push(e.message));
   await p.goto(url);

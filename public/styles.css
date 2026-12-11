@@ -309,3 +309,24 @@ html.koa-scroll-on .card[data-koa-reveal].koa-in{transition:opacity .6s var(--ea
 .page:has(.admin-grid){max-width:1100px}
 .audit ul{list-style:none;padding:0;margin:12px 0 0;font-size:.85rem;display:grid;gap:4px;max-height:320px;overflow:auto}.audit summary{cursor:pointer;font-weight:700}
 .link{background:none;border:0;padding:0;color:var(--sage-700);text-decoration:underline;cursor:pointer;font:inherit}.sessions{padding-left:18px;display:grid;gap:6px}.btn-danger{background:#9b2c2c;color:#fff}
+
+/* ---- Legal y cookies ---- */
+.legal{max-width:780px}.legal h1{margin-bottom:4px}.legal .meta{color:var(--sage-700);font-size:.9rem}
+.legal h2{font-size:1.25rem;margin-top:2em}.legal h3{font-size:1.02rem;margin-top:1.4em}
+.legal ul{padding-left:20px;display:grid;gap:6px}
+.legal table{width:100%;border-collapse:collapse;font-size:.9rem;margin:12px 0;display:block;overflow-x:auto}
+.legal th,.legal td{border:1px solid var(--sage-200);padding:8px 10px;text-align:left;vertical-align:top}
+.legal th{background:var(--sage-100)}.legal code{font-size:.85em;background:var(--sage-100);padding:1px 5px;border-radius:6px}
+.ph{background:#fff3bf;color:#7a5b00;font-weight:700;padding:0 4px;border-radius:4px}
+.ck{position:fixed;left:12px;right:12px;bottom:12px;z-index:60;max-width:760px;margin:0 auto;background:#fff;border:1px solid var(--sage-200);border-radius:var(--radius);box-shadow:0 12px 40px rgba(0,0,0,.18);padding:16px 18px;display:grid;gap:12px;
+  animation:ck-in .25s var(--ease-out)}
+.ck--out{opacity:0;transform:translateY(8px);transition:opacity .2s var(--ease-out),transform .2s var(--ease-out)}
+.ck-text{margin:0;font-size:.92rem}.ck-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.ck-dialog{border:0;border-radius:var(--radius);padding:24px;max-width:560px;width:calc(100% - 24px);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.ck-dialog::backdrop{background:rgba(20,30,20,.45)}
+.ck-row{border-top:1px solid var(--sage-100);padding:10px 0}.ck-row p{margin:4px 0 0;font-size:.88rem;color:#4a4a4a}
+.ck-row label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.koa-footer__legal button,.legal .link{background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}
+@keyframes ck-in{from{opacity:0;transform:translateY(12px)}}
+@media (prefers-reduced-motion:reduce){.ck{animation:none}.ck--out{transform:none}}
+.legal-foot{text-align:center;font-size:.85rem;padding:0 16px 32px;color:var(--sage-700)}.legal-foot a{color:inherit}.google-box .hint,#googleBox small{display:block;font-size:.8rem;margin-top:8px}
