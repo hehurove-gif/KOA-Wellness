@@ -11,7 +11,10 @@
 
   // Seguridad y en vivo. Secretos (NO van aquí): wrangler secret put SESSION_SECRET (≥32 caracteres aleatorios);
   // opcional RESEND_API_KEY + var MAIL_FROM para verificar correo y recuperar contraseña. Ver README.md.
-  "observability": { "enabled": true },
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": true, "persist": true }
+  },
   // WebSockets: Durable Object LiveHub (requiere plan Workers de pago). Sin él, el sitio funciona igual, solo sin tiempo real.
   "durable_objects": { "bindings": [{ "name": "LIVE", "class_name": "LiveHub" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LiveHub"] }],
