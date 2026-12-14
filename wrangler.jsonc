@@ -11,9 +11,14 @@
 
   // Seguridad y en vivo. Secretos (NO van aquí): wrangler secret put SESSION_SECRET (≥32 caracteres aleatorios);
   // opcional RESEND_API_KEY + var MAIL_FROM para verificar correo y recuperar contraseña. Ver README.md.
+  // Seguimiento en Cloudflare (Workers → Observability): logs, trazas e Issues (errores agrupados).
+  // redact_query_string quita los parámetros de las URL (tokens, códigos) antes de guardarlas.
   "observability": {
     "enabled": true,
-    "logs": { "enabled": true, "invocation_logs": true, "persist": true }
+    "redact_query_string": true,
+    "issues": { "enabled": true },
+    "logs": { "enabled": true, "invocation_logs": true, "persist": true, "head_sampling_rate": 1 },
+    "traces": { "enabled": true, "persist": true, "head_sampling_rate": 1 }
   },
   // WebSockets: Durable Object LiveHub (requiere plan Workers de pago). Sin él, el sitio funciona igual, solo sin tiempo real.
   "durable_objects": { "bindings": [{ "name": "LIVE", "class_name": "LiveHub" }] },
